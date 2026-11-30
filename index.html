@@ -1623,7 +1623,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796054512';
+const APP_V='1796055022';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -3603,17 +3603,20 @@ const puCan=()=>{const T=tov('pu');if(T!=null)return !!T;if(puEd()||ROLE==='sec'
 const puNM=(a,b)=>{const r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*3440.065*Math.asin(Math.sqrt(h))};
 const puWk=d=>{const x=new Date(d+'T12:00:00'),t=new Date(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)};
 /* Meeting : terrain de mise en place, show center (DV, sinon estimé), heures */
-function puMeet(m,Y){const mx=Y.mx[m.id]||{},icao=String(mx.icao||m.icao||'').toUpperCase(),ap=PF_AD[icao]||null;
+/* sans terrain de posé renseigné : on se pose sur la ville du meeting (coordonnées géocodées par le serveur) */
+const puGk=c=>String(c||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function puGeoOf(m){const G=S.puGeo||(()=>{try{return S.puGeo=JSON.parse(localStorage.getItem('pafops.puGeo')||'{}')}catch(e){return S.puGeo={}}})(),g=G[puGk(m.city)];return Array.isArray(g)?g:null}
+function puMeet(m,Y){const mx=Y.mx[m.id]||{},icao=String(mx.icao||m.icao||'').toUpperCase(),ap=PF_AD[icao]||null,geo=ap?null:puGeoOf(m),pos=ap?[ap[1],ap[2]]:geo;
  const C=m.aero&&m.aero.coord&&m.aero.coord.sc,dv=C?dmsDec(C):null,est=!dv&&mx.sc?mtDM(mx.sc):null,sc=dv?[dv.lat,dv.lon]:est?[est.la,est.lo]:null;
- const dMep=ap?puNM(PU_BASE,[ap[1],ap[2]]):null,dSc=ap&&sc?puNM([ap[1],ap[2]],sc):null,tr=dSc!=null?2*dSc/PU_TR_KT*60:0,tMep=dMep!=null?dMep/PU_MEP_KT*60:0;
+ const dMep=pos?puNM(PU_BASE,pos):null,dSc=ap&&sc?puNM([ap[1],ap[2]],sc):null,tr=dSc!=null?2*dSc/PU_TR_KT*60:0,tMep=dMep!=null?dMep/PU_MEP_KT*60:0;
  const E=entrs(m),D=(m.demos||[]).filter(Boolean).sort(),L=[],nm=mName(m);
- const tM=r5(tMep+PU_MEP_PLUS);
- if(ap&&dMep>=5&&(E[0]||D[0]))L.push({k:'mep',d:E[0]||D[0],mis:'MEP 10',z:'LFMY → '+icao,ac:10,pv:10*tM});
+ const tM=r5(tMep+PU_MEP_PLUS),fx=!(ap&&sc),wh=ap?icao:(m.city||'ville');
+ if(pos&&dMep>=5&&(E[0]||D[0]))L.push({k:'mep',d:E[0]||D[0],mis:'MEP 10',z:'LFMY → '+wh+(ap?'':' (estimé)'),ac:10,pv:10*tM});
  E.forEach(d=>L.push({k:'ent',d,mis:'ENT 8 A/C',z:m.city||icao,ac:8,pv:8*r5(60+tr)}));
- D.forEach(d=>L.push({k:'demo',d,mis:'DEMO 8 A/C',z:m.city||icao,ac:8,pv:8*r5(35+tr)}));
- if(ap&&dMep>=5&&D.length)L.push({k:'rtb',d:D[D.length-1],mis:'RTB 10',z:icao+' → LFMY',ac:10,pv:10*tM});
+ D.forEach(d=>L.push({k:'demo',d,mis:'DEMO 8 A/C',z:m.city||icao,ac:8,pv:8*(fx?45:r5(35+tr))}));
+ if(pos&&dMep>=5&&D.length)L.push({k:'rtb',d:D[D.length-1],mis:'RTB 10',z:wh+' → LFMY'+(ap?'':' (estimé)'),ac:10,pv:10*tM});
  L.forEach(l=>{l.lab=nm;l.ref=m.id+':'+l.k+':'+l.d;l.src='meet'});
- return {icao,ap,dv,est,sc,dMep,dSc,tr,tMep:r5(tMep+PU_MEP_PLUS),L,miss:!icao?'icao':!ap?'icao?':!sc?'sc':''}}
+ return {icao,ap,geo,pos,dv,est,sc,dMep,dSc,tr,tMep:r5(tMep+PU_MEP_PLUS),L,miss:!icao?'icao':!ap?'icao?':!sc?'sc':''}}
 const puMeets=y=>{const P=puPer(puY(y),y);return (DB.meetings||[]).filter(m=>[...entrs(m),...(m.demos||[])].some(d=>P.in(d)))};
 /* Plaquettes de l'agenda → vols d'entraînement (n avions x 1 h), hors jours de meeting */
 /* Zara / Solenzara (stage maritime) et Cazaux (simus) : la mise en place et le retour comptent 1h00 de transit par avion ;
@@ -3633,7 +3636,7 @@ function puCalLines(ev,y,sp){const Y=puY(y),P=puPer(Y,y),md=new Set(),to=Y.seedT
    Vol combiné (terrains proches) : décollage A, entraînement ou démo directement sur le site de B, posé B (2 avions en transit direct).
    Repéré dans une plaquette du jour qui cite les deux terrains et ENT / DEMO, ou choisi à la main (mx[meeting].cb[date] = 1 / 0). */
 const puAddD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
-const puCo=R=>R&&R.ap?[R.ap[1],R.ap[2]]:PU_BASE,puIc=R=>R?R.icao:'LFMY';
+const puCo=R=>R&&R.pos?R.pos:PU_BASE,puIc=R=>R?(R.ap?R.icao:(R.m&&R.m.city)||R.icao):'LFMY';
 function puTour(y){const Y=puY(y);
  const A=puMeets(y).map(m=>{const R=puMeet(m,Y),ds=[...entrs(m),...(m.demos||[])].filter(Boolean).sort();return Object.assign(R,{m,a:ds[0],b:ds[ds.length-1]})}).filter(R=>R.a).sort((x,z)=>x.a.localeCompare(z.a));
  const T=[];A.forEach(R=>{const t=T[T.length-1];if(t&&R.a<=puAddD(t.b,2)){t.R.push(R);if(R.b>t.b)t.b=R.b}else T.push({R:[R],b:R.b})});
@@ -3641,19 +3644,19 @@ function puTour(y){const Y=puY(y);
  T.forEach(t=>{const acts=t.R.flatMap(R=>[...entrs(R.m).filter(Boolean).map(d=>({d,R,k:'ent'})),...(R.m.demos||[]).filter(Boolean).map(d=>({d,R,k:'demo'}))]);
   let pos=null;const days=[...new Set(acts.map(a=>a.d))].sort();
   days.forEach(d=>{const ds=acts.filter(a=>a.d===d).sort((a,b)=>(puIc(b.R)===puIc(pos))-(puIc(a.R)===puIc(pos))||(a.k==='ent'?-1:1));
-   ds.forEach(a=>{const R=a.R,base=a.k==='ent'?60:35,lab=mName(R.m);let combo=null;
-    if(puIc(R)!==puIc(pos)){const from=pos,ok=(!from||from.ap)&&R.ap,dist=ok?puNM(puCo(from),puCo(R)):null,cb=((Y.mx[R.m.id]||{}).cb||{})[d],kd=!from?'mep':'tr';
+   ds.forEach(a=>{const R=a.R,fx=!(R.ap&&R.sc),base=a.k==='ent'?60:fx?45:35,lab=mName(R.m);let combo=null;
+    if(puIc(R)!==puIc(pos)){const from=pos,ok=(!from||from.pos)&&R.pos,dist=ok?puNM(puCo(from),puCo(R)):null,cb=((Y.mx[R.m.id]||{}).cb||{})[d],kd=!from?'mep':'tr';
      const leg={d,from,to:R,dist,cb,k:kd,act:a.k};legs.push(leg);
-     if(ok&&dist>=5){const tL=r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),zz=puIc(from)+' → '+puIc(R),ref=R.m.id+':'+(kd==='mep'?'mep':'tr:'+(from?from.m.id:'')) +':'+d;
+     if(ok&&dist>=5){const tL=r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),zz=puIc(from)+' → '+puIc(R)+((from&&!from.ap)||!R.ap?' (estimé)':''),ref=R.m.id+':'+(kd==='mep'?'mep':'tr:'+(from?from.m.id:'')) +':'+d;
       if(cb===1){const sc=R.sc||puCo(R),t8=r5(puNM(puCo(from),sc)/PU_TR_KT*60+base+puNM(sc,puCo(R))/PU_TR_KT*60);combo={t8,zz};
        L.push({k:kd,d,mis:(kd==='mep'?'MEP':'TRANSIT')+' 2',z:zz,ac:2,pv:2*tL,lab,ref})}
       else L.push({k:kd,d,mis:(kd==='mep'?'MEP':'TRANSIT')+' 10',z:zz,ac:10,pv:10*tL,lab,ref})}
      pos=R}
     const mis=(a.k==='ent'?'ENT':'DEMO')+' 8 A/C';
     L.push(combo?{k:a.k,d,mis,z:combo.zz.replace(' → ',' → site '+(R.m.city||R.icao)+' → '),ac:8,pv:8*combo.t8,lab:lab+' · vol combiné',ref:R.m.id+':'+a.k+':'+d}
-     :{k:a.k,d,mis,z:R.m.city||R.icao,ac:8,pv:8*r5(base+R.tr),lab,ref:R.m.id+':'+a.k+':'+d})})});
-  if(pos&&pos.ap){const d=puAddD(days[days.length-1],1),dist=puNM(puCo(pos),PU_BASE);legs.push({d,from:pos,to:null,dist,k:'rtb'});
-   if(dist>=5)L.push({k:'rtb',d,mis:'RTB 10',z:pos.icao+' → LFMY',ac:10,pv:10*r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),lab:mName(pos.m),ref:pos.m.id+':rtb:'+d})}
+     :{k:a.k,d,mis,z:R.m.city||R.icao,ac:8,pv:8*r5(base+(fx?0:R.tr)),lab,ref:R.m.id+':'+a.k+':'+d})})});
+  if(pos&&pos.pos){const d=puAddD(days[days.length-1],1),dist=puNM(puCo(pos),PU_BASE);legs.push({d,from:pos,to:null,dist,k:'rtb'});
+   if(dist>=5)L.push({k:'rtb',d,mis:'RTB 10',z:puIc(pos)+' → LFMY'+(pos.ap?'':' (estimé)'),ac:10,pv:10*r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),lab:mName(pos.m),ref:pos.m.id+':rtb:'+d})}
   t.days=days});
  L.forEach(l=>l.src='meet');return {T,L,legs}}
 /* plaquette du jour qui cite le terrain de départ, le terrain (ou la ville) d'arrivée et ENT / DEMO → vol combiné */
@@ -3678,7 +3681,7 @@ function puDemoEv(y){const L=[],add=(d,t,ti,n,k)=>L.push({id:'demo-'+d+t,d,t,tit
  return {ev:L,sp:[{id:'demo-pld',a:(y-1)+'-12-21',b:y+'-01-01',k:'pld',title:'PLD Noël'},{id:'demo-caz',a:y+'-01-11',b:y+'-01-15',k:'caz',title:'Simus CAZAUX'},{id:'demo-zara',a:y+'-03-08',b:y+'-03-12',k:'zara',title:'Stage SOLENZARA'}]}}
 /* Met à jour les lignes automatiques (agenda + meetings) ; garde le réalisé, le statut et un prévu corrigé à la main */
 async function puSync(y,quiet){if(!puEd()||S.puBusy)return;S.puBusy=1;if(!quiet)render();
- let ev=null,sp=null,err='';if(isOnline()){try{const r=await api('puCal',{y});if(r&&r.error)err=r.error;else{ev=r.ev||[];sp=r.sp||[];if(r.pu){DB.pu=r.pu;try{if(typeof BASE!=='undefined'&&BASE)BASE.pu=JSON.parse(JSON.stringify(DB.pu))}catch(_){}}}}catch(e){err='Connexion impossible'}}
+ let ev=null,sp=null,err='';if(isOnline()){try{const r=await api('puCal',{y});if(r&&r.error)err=r.error;else{ev=r.ev||[];sp=r.sp||[];if(r.geo){S.puGeo=Object.assign({},S.puGeo||{},r.geo);try{localStorage.setItem('pafops.puGeo',JSON.stringify(S.puGeo))}catch(_){}}if(r.pu){DB.pu=r.pu;try{if(typeof BASE!=='undefined'&&BASE)BASE.pu=JSON.parse(JSON.stringify(DB.pu))}catch(_){}}}}catch(e){err='Connexion impossible'}}
  else{const D=puDemoEv(y);ev=D.ev;sp=D.sp;const Y0=puY(y);if(!Y0.start){Y0.start=(y-1)+'-10-05';DB.pu[String(y)]=Y0}}
  const Y=puY(y),want=[],mxA=ev?puCbDetect(y,ev):{};Object.assign(Y.mx,mxA);if(ev)want.push(...puCalLines(ev,y,sp));want.push(...puTour(y).L);
  let set=null;if(sp){const P=puPer(Y,y),off=(Y.off||[]).filter(o=>o.src!=='cal').concat(sp.filter(x=>x.k==='pld'&&x.b>=P.a&&x.a<=P.b).map(x=>({a:x.a,b:x.b,lab:'Congés · '+x.title,src:'cal'})));
@@ -3759,11 +3762,11 @@ function vPu(tabs){const y=puYear(),Y=puY(y),ed=puEd(),{M,t,P}=puSum(Y,y),NM=M.l
  const tourH=TO.T.filter(t=>t.R.length>1).map(t=>{const lg=TO.legs.filter(g=>t.R.includes(g.to)||t.R.includes(g.from));
   return `<div class="putr"><b>${ic('plane',15)} Tournée ${t.R.map(R=>esc(R.m.city||mName(R.m))).join(' + ')}</b><div class="putrl">${lg.map(g=>{const can=g.to&&g.dist!=null&&g.dist>=5,on=can&&((Y.mx[g.to.m.id]||{}).cb||{})[g.d]===1;
    return `<span class="${on?'on':''}"><small>${dS(g.d)}</small><b>${puIc(g.from)} → ${g.to?puIc(g.to):'LFMY'}</b>${g.dist!=null?`<i>${Math.round(g.dist)} Nm</i>`:'<i class="bad">terrain à saisir</i>'}${g.to?`<em>puis ${g.act==='ent'?'ENT':'DEMO'} ${esc(g.to.m.city||'')}</em>`:''}${can&&ed?`<button class="btn sm ${on?'pri':''}" onclick="puCb('${g.to.m.id}','${g.d}')" title="Décollage ${puIc(g.from)}, ${g.act==='ent'?'entraînement':'démo'} directement sur le site, posé ${puIc(g.to)}">${on?'✓ Vol combiné':'Vol combiné ?'}</button>`:on?'<em>vol combiné</em>':''}</span>`}).join('')}</div></div>`}).join('');
- const meetH=`<section class="card"><h2 class="ih" style="margin:0 0 4px">${ic('flag',18)} Meetings ${y}</h2><p class="small muted" style="margin:0 0 10px">Mise en place à 2 + 8 avions à M0,65 (≈ ${PU_MEP_KT} kt) depuis Salon, + ${PU_MEP_PLUS} min par avion · entraînement 1h00 et démonstration 35 min par avion, plus l'aller-retour terrain ⇄ show center à ${PU_TR_KT} kt · durées par avion arrondies aux 5 min. Deux meetings à moins de 3 jours d'écart forment une tournée : on enchaîne les terrains sans repasser par Salon, retour le lendemain du dernier vol.</p>
+ const meetH=`<section class="card"><h2 class="ih" style="margin:0 0 4px">${ic('flag',18)} Meetings ${y}</h2><p class="small muted" style="margin:0 0 10px">Mise en place à 2 + 8 avions à M0,65 (≈ ${PU_MEP_KT} kt) depuis Salon, + ${PU_MEP_PLUS} min par avion · entraînement 1h00 et démonstration 35 min par avion, plus l'aller-retour terrain ⇄ show center à ${PU_TR_KT} kt · transits à 10 avions · durées par avion arrondies aux 5 min.<br><b>Tant que le terrain de posé et le show center ne sont pas renseignés</b> : on se pose sur la ville du meeting (mise en place LFMY → ville à M0,65 + 10 min), entraînement au forfait 1h00 par avion (8h00) et démonstration 45 min par avion (6h00). Deux meetings à moins de 3 jours d'écart forment une tournée : on enchaîne les terrains sans repasser par Salon, retour le lendemain du dernier vol.</p>
   ${tourH}${MS.length?MS.map(m=>{const R=puMeet(m,Y);R.L=TO.L.filter(l=>l.ref.startsWith(m.id+':')).sort((a,b)=>a.d.localeCompare(b.d));const tot=R.L.reduce((a,l)=>a+l.pv,0);
    return `<div class="pumt ${R.miss?'miss':''}"><div class="pumh"><b>${esc(mName(m))}</b><small>${esc([...entrs(m),...(m.demos||[])].filter(Boolean).sort().map(d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})).join(' · '))}</small><span class="pumt-t">${puH(tot)}</span></div>
     <div class="pumf"><label>Terrain de mise en place${ed?'':':'}${ed?`<input class="in" maxlength="4" placeholder="OACI" value="${esc(R.icao)}" onchange="puMx('${m.id}','icao',this.value)">`:` <b>${esc(R.icao||'—')}</b>`}</label>
-     <span class="small ${R.miss==='icao?'?'bad':'muted'}">${R.ap?esc(R.ap[0].replace(/ (International )?Airport$| Air Base$/,''))+' · '+Math.round(R.dMep)+' Nm de Salon, '+puH(R.tMep)+' par avion':R.icao?'Code OACI inconnu de l\'appli : ajoutez le vol de mise en place à la main':'Code OACI à saisir'}</span></div>
+     <span class="small ${R.miss==='icao?'?'bad':'muted'}">${R.ap?esc(R.ap[0].replace(/ (International )?Airport$| Air Base$/,''))+' · '+Math.round(R.dMep)+' Nm de Salon, '+puH(R.tMep)+' par avion':R.geo?'Estimé : posé sur '+esc(m.city)+' · '+Math.round(R.dMep)+' Nm de Salon, '+puH(R.tMep)+' par avion (forfaits ENT 1h00 · DEMO 45 min)':R.icao?'Code OACI inconnu de l\'appli : ajoutez le vol de mise en place à la main':'Code OACI à saisir'}</span></div>
     <div class="pumf"><label>Show center</label>${R.dv?`<span class="small" style="color:#15803d">✓ coordonnées du DV${R.dSc!=null?' · '+Math.round(R.dSc)+' Nm du terrain, '+puH(r5(R.tr))+' aller-retour':''}</span>`:ed?`<input class="in" placeholder="Coordonnées estimées du show center (ex. 47°17,3' N 002°21,1' W)" value="${esc((Y.mx[m.id]||{}).sc||'')}" onchange="puMx('${m.id}','sc',this.value)"><span class="small ${R.est?'muted':'bad'}">${R.est?'estimées'+(R.dSc!=null?' · '+Math.round(R.dSc)+' Nm du terrain, '+puH(r5(R.tr))+' aller-retour':''):'Le DV n\'a pas encore donné le show center : donnez des coordonnées estimées.'}</span>`:'<span class="small muted">pas encore connu</span>'}</div>
     <div class="pumc">${R.L.map(l=>`<span><small>${l.mis.split(' ')[0]} ${new Date(l.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small><b>${puH(l.pv)}</b></span>`).join('')||'<span class="small muted">Dates à saisir dans le meeting.</span>'}</div></div>`}).join(''):'<p class="small muted">Aucun meeting en '+y+'.</p>'}</section>`;
  /* 5. semaine par semaine */
