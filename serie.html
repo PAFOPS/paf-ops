@@ -284,7 +284,7 @@ class Tur{
 }
 /* --- Série : calcul du ruban --- */
 let SR={list:[],forms:{}},CUR=null,SEL=-1,ED=true,BED=true,ME={k:'',n:0,name:'',all:true},OPT={sat:false,lab:true,shadow:true,sc:5,W:70};
-try{Object.assign(OPT,JSON.parse(localStorage.getItem('pafSerieOpt')||'{}'))}catch(e){}
+try{Object.assign(OPT,JSON.parse(localStorage.getItem('pafSerieOpt')||'{}'))}catch(e){}OPT.sat=false;   // plus de photo satellite : fond blanc quadrillé, axe et tour seulement
 /* formations : modèles de base + anciennes formations communes + celles jointes au travail ouvert + la bibliothèque perso de son auteur (chacun la sienne) */
 const curIt=()=>typeof MODE!=='undefined'&&MODE==='sync'?SYN:CUR,fOwn=()=>{const x=curIt();return (x&&x.own)||ME.k};
 const FORMS=()=>{const x=curIt();return Object.assign({},FORMS0,SR.forms||{},(x&&x.forms)||{},(SR.formsBy||{})[fOwn()]||{})};
@@ -351,7 +351,7 @@ function makeGround(){GROUNDS.forEach(m=>{ROOT.remove(m);m.geometry.dispose()});
   const nw=toW(tl2la(y0,L.z),tl2lo(x0,L.z)),se=toW(tl2la(y0+L.n,L.z),tl2lo(x0+L.n,L.z)),W=se.x-nw.x,H=se.z-nw.z;
   const geo=new THREE.PlaneGeometry(W,H);geo.rotateX(-Math.PI/2);
   const mat=new THREE.MeshLambertMaterial({map:gridTex(W,H,L.step),polygonOffset:true,polygonOffsetFactor:k?0:4,polygonOffsetUnits:k?0:4});const m=new THREE.Mesh(geo,mat);m.position.set(nw.x+W/2,L.y,nw.z+H/2);m.renderOrder=-10+k;ROOT.add(m);GROUNDS.push(m);
-  if(OPT.sat){pend++;satTex(x0,y0,mat,L.z,L.n,fin)}});
+  });
  GROUND=GROUNDS[GROUNDS.length-1];if(pend)info('Chargement de la photo satellite…')}
 function gridTex(W,H,step){const c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,2048,2048);
  /* fond blanc quadrillé : un trait fin tous les « step/5 » mètres, un plus marqué tous les « step » */
