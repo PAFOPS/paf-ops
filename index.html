@@ -687,6 +687,20 @@ html:has(.cpxfs),html:has(.cpxfs) body{overflow:hidden}
 .ec{width:100%;min-width:34px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font:inherit;font-weight:900;cursor:pointer}.ec:disabled{cursor:default}.ec.ok{background:#16a34a;border-color:#16a34a;color:#fff}.ec.late{background:#dc2626;border-color:#dc2626;color:#fff}.ec.open{background:transparent;border-color:var(--line);color:var(--muted)}.ebn{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap}.ebn i{font-style:normal;font-weight:600;opacity:.75}.ebn.ok{background:#dcfce7;color:#166534}.ebn.soon{background:#fef3c7;color:#92400e}.ebn.late,.ebn.none{background:#fee2e2;color:#991b1b}.ech-all{display:block;margin:4px auto 0;font-size:11px;padding:3px 8px}.ec.soon{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:900}
 .matrix.ech td.ed button{width:100%;min-width:128px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;padding:4px 8px;cursor:pointer;text-align:left}.matrix.ech td.ed button:disabled{cursor:default}.matrix.ech td.ed b{display:block;font-size:13px}.matrix.ech td.ed small{display:block;font-size:11px;color:var(--muted)}
 .matrix.ech td.ed.ok button{border-color:#16a34a;background:var(--ok2)}.matrix.ech td.ed.soon button{border-color:var(--warn);background:var(--warn2)}.matrix.ech td.ed.late button,.matrix.ech td.ed.none button{border-color:#dc2626;background:var(--bad2)}.matrix.ech td.ed.late small,.matrix.ech td.ed.none small{color:var(--bad)}
+/* téléphone : tout tient dans la largeur, plus de défilement horizontal (les mois ne glissent plus) */
+@media (max-width:980px){.matrix.ech{overflow:visible;padding:0;touch-action:pan-y}.matrix.ech table{min-width:0;width:100%;table-layout:fixed;font-size:12px}
+ .matrix.ech th{padding:6px 2px;font-size:10px;letter-spacing:.02em}.matrix.ech th:first-child{width:31%;padding-left:4px}.matrix.ech th:last-child{width:25%;text-transform:none;letter-spacing:0;font-size:10.5px;line-height:1.25}
+ .matrix.ech th:last-child small{display:block}.matrix.ech th .ech-all{display:block;margin:4px auto 0;padding:3px 6px;font-size:10.5px;white-space:normal;line-height:1.2}
+ .matrix.ech td{padding:4px 2px}.matrix.ech td:first-child{white-space:normal;padding:6px 4px 6px 2px;position:static}.matrix.ech td:first-child>small{display:none}.matrix.ech td:first-child b{font-size:13px}
+ .matrix.ech .ebn{white-space:normal;font-size:10px;padding:2px 6px;line-height:1.25;margin-top:3px}.matrix.ech .ebn i{display:none}
+ .ec{min-width:0;height:34px}.matrix.ech td.ed button{min-width:0;padding:4px 5px}.matrix.ech td.ed b{font-size:12px}.matrix.ech td.ed small{font-size:10px;line-height:1.2}}
+/* thème sombre : textes rouges et ambre éclaircis pour rester lisibles sur fond foncé */
+[data-theme="dark"] .ech-sum.bad{background:#3b0d12;color:#fecaca}[data-theme="dark"] .ech-sum.bad b{color:#fff}[data-theme="dark"] .ech-sum.ok{color:#bbf7d0}
+[data-theme="dark"] .matrix.ech tr.nok td:first-child b{color:#fca5a5}[data-theme="dark"] .matrix.ech td.ed.late small,[data-theme="dark"] .matrix.ech td.ed.none small{color:#fecaca}
+[data-theme="dark"] .matrix.ech td.ed.late button,[data-theme="dark"] .matrix.ech td.ed.none button{background:#3b0d12}[data-theme="dark"] .matrix.ech td.ed.soon button{background:#3a2a06}[data-theme="dark"] .matrix.ech td.ed.ok button{background:#052e16}
+[data-theme="dark"] .ebn.late,[data-theme="dark"] .ebn.none{background:#7f1d1d;color:#fff}[data-theme="dark"] .ebn.soon{background:#78350f;color:#fff}[data-theme="dark"] .ebn.ok{background:#14532d;color:#fff}
+[data-theme="dark"] .ec.open{color:#cbd5e1}[data-theme="dark"] .matrix.ech th.cur{color:#93c5fd}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .ech-sum.bad{background:#3b0d12;color:#fecaca}:root:not([data-theme="light"]) .ech-sum.bad b{color:#fff}:root:not([data-theme="light"]) .ech-sum.ok{color:#bbf7d0} :root:not([data-theme="light"]) .matrix.ech tr.nok td:first-child b{color:#fca5a5}:root:not([data-theme="light"]) .matrix.ech td.ed.late small,:root:not([data-theme="light"]) .matrix.ech td.ed.none small{color:#fecaca} :root:not([data-theme="light"]) .matrix.ech td.ed.late button,:root:not([data-theme="light"]) .matrix.ech td.ed.none button{background:#3b0d12}:root:not([data-theme="light"]) .matrix.ech td.ed.soon button{background:#3a2a06}:root:not([data-theme="light"]) .matrix.ech td.ed.ok button{background:#052e16} :root:not([data-theme="light"]) .ebn.late,:root:not([data-theme="light"]) .ebn.none{background:#7f1d1d;color:#fff}:root:not([data-theme="light"]) .ebn.soon{background:#78350f;color:#fff}:root:not([data-theme="light"]) .ebn.ok{background:#14532d;color:#fff} :root:not([data-theme="light"]) .ec.open{color:#cbd5e1}:root:not([data-theme="light"]) .matrix.ech th.cur{color:#93c5fd}}
 .chs{display:flex;align-items:center;gap:6px;margin:8px 0 6px;color:var(--muted)}.chs input{flex:1;min-width:0;padding:7px 10px;font-size:14px}.chs .chn{font-size:12px;font-weight:800;white-space:nowrap;color:var(--muted)}.chs .chn.no{color:var(--bad)}.chs .ib{width:32px;height:32px;font-weight:900}
 .sgb .sgdel{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 6px;vertical-align:middle;opacity:.7}.sgb .sgdel:hover{color:var(--bad);opacity:1}.sgb.c .sgdel{color:inherit}
 mark.chm{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}mark.chm.on{background:#f59e0b;color:#111;box-shadow:0 0 0 2px #f59e0b}
@@ -1155,7 +1169,7 @@ body.printmode .fiche{box-shadow:none;border:0;padding:0}
  h1{font-size:24px}
  .top .nav,.role span{display:none}
  .role select{max-width:34vw;min-width:0;padding-right:20px}
- body.kb .bnav,body.zoomed .bnav{display:none}
+ body.kb .bnav{display:none}
  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
  .top .tin{gap:8px}.role{min-width:0;flex:0 1 auto}.top .sp{min-width:0}
  .brand img{width:36px;height:36px}
@@ -1623,7 +1637,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796117738';
+const APP_V='1796125001';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -1675,12 +1689,25 @@ const lineTel=t=>t?`<div class="line">${ic('phone',15)}<span>${esc(fmtTel(t))}</
 const lineMail=m=>m?`<div class="line">${ic('mail',15)}<span>${esc(m)}</span><button class="cp" onclick="copy('${esc(m)}',this)" aria-label="Copier l'email">${ic('copy',15)}</button></div>`:'';
 
 /* ====================== Navigation ====================== */
+/* Bouton retour du téléphone (Android) et geste retour : on revient à l'écran précédent de PAF OPS, une fenêtre ouverte se ferme d'abord,
+   et à l'accueil l'application ne se ferme pas (un dernier « retour » reste dans PAF OPS). */
+const BK_K=['view','mid','pfTab','rub','exTab','itwTab'];let BK_CUR=null,BK_POP=false;
+function navSnap(){const o={};BK_K.forEach(k=>o[k]=S[k]===undefined?null:S[k]);return o}
+function navSame(a,b){return !!a&&!!b&&BK_K.every(k=>a[k]===b[k])}
+function navTrack(){if(BK_POP)return;const s=navSnap();if(!BK_CUR){BK_CUR=s;try{history.replaceState({paf:1,root:1,s},'');history.pushState({paf:1,s},'')}catch(e){}return}
+ if(navSame(BK_CUR,s))return;if(BK_CUR.view!==s.view)document.body.classList.remove('printmode');BK_CUR=s;try{history.pushState({paf:1,s},'')}catch(e){}}
+window.addEventListener('popstate',e=>{const st=e.state;
+ const stay=()=>{try{history.pushState({paf:1,s:BK_CUR},'')}catch(err){}};
+ if($('ov')&&!$('ov').hidden){closeSheet();stay();render();return}   // une fenêtre ouverte : retour = la fermer
+ if(!st||!st.paf||st.root){stay();const home=BK_CUR&&BK_CUR.view==='meetings'&&!BK_CUR.mid;
+  if(home)toast('Vous êtes à l\'accueil de PAF OPS');else{BK_POP=true;try{S.view='meetings';S.mid=null;S.rub=null;S.pfTab='home';closeSheet();render();window.scrollTo(0,0)}finally{BK_POP=false}BK_CUR=navSnap();try{history.replaceState({paf:1,s:BK_CUR},'')}catch(err){}}return}
+ BK_POP=true;try{BK_K.forEach(k=>{S[k]=st.s[k]});closeSheet();document.body.classList.remove('printmode');render();window.scrollTo(0,0)}catch(err){}finally{BK_POP=false}BK_CUR=navSnap()});
 function go(v,mid){S.view=v;if(mid!==undefined)S.mid=mid;closeSheet();render();window.scrollTo(0,0)}
 function setRole(r){if(!ME||ME.role!=='chef'){return}ROLE=r;if(!viewOk(S.view))S.view='meetings';render();toast('Vous voyez l\'application comme : '+RLm[r].l)}
 const isOsab=()=>ROLE==='osab';
 const viewOk=v=>isOsab()||isBob()?v==='perfos':v==='retex'?rxCan():v==='unite'?canSee('annu')&&!dmmaMid():v==='acces'?canSee('acces'):v==='mails'?isChef():v==='perfos'?(isChef()||(typeof hgCan==='function'&&hgCan())||((ROLE==='visit'||ROLE==='comm')&&!(typeof ME!=='undefined'&&ME&&ME.tools&&TOOLS_A.every(([k])=>ME.tools[k]===0)))||!!(typeof ME!=='undefined'&&ME&&ME.tools&&TOOLS_A.some(([k])=>ME.tools[k]===1))):true;
 /* après chaque affichage, l'état des rubriques est noté : la prochaine modification sait ce qui a vraiment changé (les valeurs par défaut créées à l'affichage ne comptent pas) */
-function render(){render0();try{if(typeof DB!=='undefined'&&DB&&DB.meetings)MODB=modSnapOf(DB)}catch(e){}}
+function render(){render0();try{navTrack()}catch(e){}try{if(typeof DB!=='undefined'&&DB&&DB.meetings)MODB=modSnapOf(DB)}catch(e){}}
 function render0(){navMem();
  {const f=$('sr-fr');if(f&&S.view==='perfos'&&S.pfTab==='sr'&&f.dataset.role===String(ROLE)&&viewOk('perfos')&&srCan()){try{f.contentWindow.postMessage({srList:JSON.parse(JSON.stringify(srVis()))},'*')}catch(e){}return}}
  if(typeof ME!=='undefined'&&ME&&ME.mr){const r=(S.view==='meeting'||S.view==='recap')&&S.mid&&ME.mr[S.mid];ROLE=r&&RLm[r]?r:ME.role}
@@ -3606,18 +3633,30 @@ const puWk=d=>{const x=new Date(d+'T12:00:00'),t=new Date(Date.UTC(x.getFullYear
 /* Meeting : terrain de mise en place, show center (DV, sinon estimé), heures */
 /* sans terrain de posé renseigné : on se pose sur la ville du meeting (coordonnées géocodées par le serveur) */
 const puGk=c=>String(c||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function puGeoOf(m){const G=S.puGeo||(()=>{try{return S.puGeo=JSON.parse(localStorage.getItem('pafops.puGeo')||'{}')}catch(e){return S.puGeo={}}})(),g=G[puGk(m.city)];return Array.isArray(g)?g:null}
-function puMeet(m,Y){const mx=Y.mx[m.id]||{},icao=String(mx.icao||m.icao||'').toUpperCase(),ap=PF_AD[icao]||null,geo=ap?null:puGeoOf(m),pos=ap?[ap[1],ap[2]]:geo;
+const PU_GEO_FIX={leszno:[51.8347,16.5222],lezno:[51.8347,16.5222]};   // Leszno (Pologne), aérodrome EPLS : la ville est parfois écrite « Lezno »
+function puGeoOf(m){const G=S.puGeo||(()=>{try{return S.puGeo=JSON.parse(localStorage.getItem('pafops.puGeo')||'{}')}catch(e){return S.puGeo={}}})(),k=puGk(m.city),g=G[k];return Array.isArray(g)?g:PU_GEO_FIX[k]||null}
+/* Escale technique : une branche de plus de PU_VIA_NM Nm (au-delà de l'allonge d'un Alphajet avec ses réserves) passe par un terrain militaire intermédiaire,
+   par défaut Neuburg (ETSN, Luftwaffe) ; modifiable par meeting. Chaque branche compte ses + 5 min par avion. */
+const PU_VIA_NM=550,PU_VIA_DEF='ETSN',PU_VIA_L=['ETSN','ETSI','ETSL','LFSO','LKCV','ETSH'];
+function puLeg(a,b,mx){const d=puNM(a,b),one=x=>r5(x/PU_MEP_KT*60+PU_MEP_PLUS);if(d<=PU_VIA_NM||(mx&&mx.via==='-'))return {t:one(d),d,via:null};
+ const c=(mx&&mx.via)||PU_VIA_DEF,ad=PF_AD[c];if(!ad)return {t:one(d),d,via:null};const v=[ad[1],ad[2]];return {t:one(puNM(a,v))+one(puNM(v,b)),d,via:c}}
+/* Forfaits particuliers par meeting (min par avion) et calendrier imposé.
+   Le Bourget (salon) : entraînements mardi et mercredi, démos vendredi, samedi, dimanche, 30 min par avion chacun (4h00 pour 8 avions). */
+const puBourget=m=>/bourget/i.test([m.city,m.name,m.title].join(' '))||String(m.icao||'').toUpperCase()==='LFPB';
+function puFo(m){return puBourget(m)?{ent:30,demo:30}:null}
+function puDates(m){const E=entrs(m).filter(Boolean),D=(m.demos||[]).filter(Boolean);if(!puBourget(m))return {E,D};
+ const a=[...D,...E].sort()[0];if(!a)return {E,D};const x=new Date(a+'T12:00'),mon=puAddD(a,-((x.getDay()+6)%7));return {E:[1,2].map(n=>puAddD(mon,n)),D:[4,5,6].map(n=>puAddD(mon,n))}}
+function puMeet(m,Y){const mx=Y.mx[m.id]||{},icao=String(mx.icao||m.icao||(puBourget(m)?'LFPB':'')).toUpperCase(),ap=PF_AD[icao]||null,geo=ap?null:puGeoOf(m),pos=ap?[ap[1],ap[2]]:geo;
  const C=m.aero&&m.aero.coord&&m.aero.coord.sc,dv=C?dmsDec(C):null,est=!dv&&mx.sc?mtDM(mx.sc):null,sc=dv?[dv.lat,dv.lon]:est?[est.la,est.lo]:null;
  const dMep=pos?puNM(PU_BASE,pos):null,dSc=ap&&sc?puNM([ap[1],ap[2]],sc):null,tr=dSc!=null?2*dSc/PU_TR_KT*60:0,tMep=dMep!=null?dMep/PU_MEP_KT*60:0;
- const E=entrs(m),D=(m.demos||[]).filter(Boolean).sort(),L=[],nm=mName(m);
- const tM=r5(tMep+PU_MEP_PLUS),fx=!(ap&&sc),wh=ap?icao:(m.city||'ville');
+ const PD=puDates(m),E=PD.E,D=PD.D.slice().sort(),L=[],nm=mName(m),fo=puFo(m),lg=pos?puLeg(PU_BASE,pos,mx):null;
+ const tM=lg?lg.t:r5(tMep+PU_MEP_PLUS),fx=!(ap&&sc),wh=(ap?icao:(m.city||'ville'))+(lg&&lg.via?' (escale '+lg.via+')':'');
  if(pos&&dMep>=5&&(E[0]||D[0]))L.push({k:'mep',d:E[0]||D[0],mis:'MEP 10',z:'LFMY → '+wh+(ap?'':' (estimé)'),ac:10,pv:10*tM});
- E.forEach(d=>L.push({k:'ent',d,mis:'ENT 8 A/C',z:m.city||icao,ac:8,pv:8*r5(60+tr)}));
- D.forEach(d=>L.push({k:'demo',d,mis:'DEMO 8 A/C',z:m.city||icao,ac:8,pv:8*(fx?45:r5(35+tr))}));
+ E.forEach(d=>L.push({k:'ent',d,mis:'ENT 8 A/C',z:m.city||icao,ac:8,pv:8*(fo?fo.ent:r5(60+tr))}));
+ D.forEach(d=>L.push({k:'demo',d,mis:'DEMO 8 A/C',z:m.city||icao,ac:8,pv:8*(fo?fo.demo:fx?45:r5(35+tr))}));
  if(pos&&dMep>=5&&D.length)L.push({k:'rtb',d:D[D.length-1],mis:'RTB 10',z:wh+' → LFMY'+(ap?'':' (estimé)'),ac:10,pv:10*tM});
  L.forEach(l=>{l.lab=nm;l.ref=m.id+':'+l.k+':'+l.d;l.src='meet'});
- return {icao,ap,geo,pos,dv,est,sc,dMep,dSc,tr,tMep:r5(tMep+PU_MEP_PLUS),L,miss:!icao?'icao':!ap?'icao?':!sc?'sc':''}}
+ return {icao,ap,geo,pos,dv,est,sc,dMep,dSc,tr,tMep:tM,via:lg&&lg.via,fo,L,miss:!icao?'icao':!ap?'icao?':!sc?'sc':''}}
 const puMeets=y=>{const P=puPer(puY(y),y);return (DB.meetings||[]).filter(m=>[...entrs(m),...(m.demos||[])].some(d=>P.in(d)))};
 /* Plaquettes de l'agenda → vols d'entraînement (n avions x 1 h), hors jours de meeting */
 /* Zara / Solenzara (stage maritime) et Cazaux (simus) : la mise en place et le retour comptent 1h00 de transit par avion ;
@@ -3639,29 +3678,29 @@ function puCalLines(ev,y,sp){const Y=puY(y),P=puPer(Y,y),md=new Set(),to=Y.seedT
 const puAddD=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
 const puCo=R=>R&&R.pos?R.pos:PU_BASE,puIc=R=>R?(R.ap?R.icao:(R.m&&R.m.city)||R.icao):'LFMY';
 function puTour(y){const Y=puY(y);
- const A=puMeets(y).map(m=>{const R=puMeet(m,Y),ds=[...entrs(m),...(m.demos||[])].filter(Boolean).sort();return Object.assign(R,{m,a:ds[0],b:ds[ds.length-1]})}).filter(R=>R.a).sort((x,z)=>x.a.localeCompare(z.a));
+ const A=puMeets(y).map(m=>{const R=puMeet(m,Y),PD=puDates(m),ds=[...PD.E,...PD.D].filter(Boolean).sort();return Object.assign(R,{m,a:ds[0],b:ds[ds.length-1]})}).filter(R=>R.a).sort((x,z)=>x.a.localeCompare(z.a));
  const T=[];A.forEach(R=>{const t=T[T.length-1];if(t&&R.a<=puAddD(t.b,2)){t.R.push(R);if(R.b>t.b)t.b=R.b}else T.push({R:[R],b:R.b})});
  const L=[],legs=[];
- T.forEach(t=>{const acts=t.R.flatMap(R=>[...entrs(R.m).filter(Boolean).map(d=>({d,R,k:'ent'})),...(R.m.demos||[]).filter(Boolean).map(d=>({d,R,k:'demo'}))]);
+ T.forEach(t=>{const acts=t.R.flatMap(R=>{const PD=puDates(R.m);return [...PD.E.map(d=>({d,R,k:'ent'})),...PD.D.map(d=>({d,R,k:'demo'}))]});
   let pos=null;const days=[...new Set(acts.map(a=>a.d))].sort();
   /* WE sur 2 sites : LFMY → A, ENT A, A → B, ENT B, DEMO B, B → A, DEMO A, A → LFMY (A = le site de la dernière démo) ;
      monosite : LFMY → A, ENT, DEMO(s), A → LFMY. Au-delà de 2 sites : dans l'ordre des dates. */
-  let seq=null;if(t.R.length===2){const ld=R=>(R.m.demos||[]).filter(Boolean).sort().pop()||'',fe=R=>entrs(R.m).filter(Boolean).sort()[0]||R.a;const [A,B]=[...t.R].sort((x,z)=>ld(z).localeCompare(ld(x))||fe(x).localeCompare(fe(z)));
+  let seq=null;if(t.R.length===2){const ld=R=>puDates(R.m).D.slice().sort().pop()||'',fe=R=>puDates(R.m).E.slice().sort()[0]||R.a;const [A,B]=[...t.R].sort((x,z)=>ld(z).localeCompare(ld(x))||fe(x).localeCompare(fe(z)));
    const of=(R,k)=>acts.filter(a=>a.R===R&&a.k===k).sort((a,b)=>a.d.localeCompare(b.d));seq=[...of(A,'ent'),...of(B,'ent'),...of(B,'demo'),...of(A,'demo')]}
-  const step=a=>{const d=a.d,R=a.R,fx=!(R.ap&&R.sc),base=a.k==='ent'?60:fx?45:35,lab=mName(R.m);let combo=null;
+  const step=a=>{const d=a.d,R=a.R,fx=!(R.ap&&R.sc),fo=puFo(R.m),base=fo?fo[a.k]:a.k==='ent'?60:fx?45:35,lab=mName(R.m);let combo=null;
     if(puIc(R)!==puIc(pos)){const from=pos,ok=(!from||from.pos)&&R.pos,dist=ok?puNM(puCo(from),puCo(R)):null,cb=fx?0:((Y.mx[R.m.id]||{}).cb||{})[d],kd=!from?'mep':'tr';
      const leg={d,from,to:R,dist,cb,k:kd,act:a.k};legs.push(leg);
-     if(ok&&dist>=5){const tL=r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),zz=puIc(from)+' → '+puIc(R)+((from&&!from.ap)||!R.ap?' (estimé)':''),ref=R.m.id+':'+(kd==='mep'?'mep':'tr:'+(from?from.m.id:'')) +':'+d;
+     if(ok&&dist>=5){const lg=puLeg(puCo(from),puCo(R),Y.mx[R.m.id]),tL=lg.t,zz=puIc(from)+' → '+(lg.via?lg.via+' → ':'')+puIc(R)+((from&&!from.ap)||!R.ap?' (estimé)':''),ref=R.m.id+':'+(kd==='mep'?'mep':'tr:'+(from?from.m.id:'')) +':'+d;
       if(cb===1){const sc=R.sc||puCo(R),t8=r5(puNM(puCo(from),sc)/PU_TR_KT*60+base+puNM(sc,puCo(R))/PU_TR_KT*60);combo={t8,zz};
        L.push({k:kd,d,mis:(kd==='mep'?'MEP':'TRANSIT')+' 2',z:zz,ac:2,pv:2*tL,lab,ref})}
       else L.push({k:kd,d,mis:(kd==='mep'?'MEP':'TRANSIT')+' 10',z:zz,ac:10,pv:10*tL,lab,ref})}
      pos=R}
     const mis=(a.k==='ent'?'ENT':'DEMO')+' 8 A/C';
     L.push(combo?{k:a.k,d,mis,z:combo.zz.replace(' → ',' → site '+(R.m.city||R.icao)+' → '),ac:8,pv:8*combo.t8,lab:lab+' · vol combiné',ref:R.m.id+':'+a.k+':'+d}
-     :{k:a.k,d,mis,z:R.m.city||R.icao,ac:8,pv:8*r5(base+(fx?0:R.tr)),lab,ref:R.m.id+':'+a.k+':'+d})};
+     :{k:a.k,d,mis,z:R.m.city||R.icao,ac:8,pv:8*r5(base+(fx||fo?0:R.tr)),lab,ref:R.m.id+':'+a.k+':'+d})};
   if(seq)seq.forEach(step);else days.forEach(d=>acts.filter(a=>a.d===d).sort((a,b)=>(puIc(b.R)===puIc(pos))-(puIc(a.R)===puIc(pos))||(a.k==='ent'?-1:1)).forEach(step));
   if(pos&&pos.pos){const d=days[days.length-1],dist=puNM(puCo(pos),PU_BASE);legs.push({d,from:pos,to:null,dist,k:'rtb'});
-   if(dist>=5)L.push({k:'rtb',d,mis:'RTB 10',z:puIc(pos)+' → LFMY'+(pos.ap?'':' (estimé)'),ac:10,pv:10*r5(dist/PU_MEP_KT*60+PU_MEP_PLUS),lab:mName(pos.m),ref:pos.m.id+':rtb:'+d})}
+   const lg=puLeg(puCo(pos),PU_BASE,Y.mx[pos.m.id]);if(dist>=5)L.push({k:'rtb',d,mis:'RTB 10',z:puIc(pos)+' → '+(lg.via?lg.via+' → ':'')+'LFMY'+(pos.ap?'':' (estimé)'),ac:10,pv:10*lg.t,lab:mName(pos.m),ref:pos.m.id+':rtb:'+d})}
   t.days=days});
  L.forEach(l=>l.src='meet');return {T,L,legs}}
 /* plaquette du jour qui cite le terrain de départ, le terrain (ou la ville) d'arrivée et ENT / DEMO → vol combiné */
@@ -3772,10 +3811,12 @@ function vPu(tabs){const y=puYear(),Y=puY(y),ed=puEd(),{M,t,P}=puSum(Y,y),NM=M.l
    if(!W.length)return '';const fd=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
    return `<div class="puwe"><h3 class="pch" style="margin:4px 0 8px">Forfait PU par week-end</h3>${W.map(w=>`<details class="puwer"><summary><span><b>${w.t.R.map(R=>esc(R.m.city||mName(R.m))).join(' + ')}</b><small>${fd(w.d0)}${w.d1!==w.d0?' → '+fd(w.d1):''} · ${w.L.length} vols${w.fx?' · forfait (sans vol combiné)':''}</small></span><b class="puwet">${puH(w.tot)}</b></summary><div class="puwel">${w.L.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(l=>`<div><small>${fd(l.d)}</small><span>${esc(l.mis)} · ${esc(l.z||'')}</span><b>${puH(l.pv)}</b></div>`).join('')}</div></details>`).join('')}</div>`})()}
   ${tourH}${MS.length?MS.map(m=>{const R=puMeet(m,Y);R.L=TO.L.filter(l=>l.ref.startsWith(m.id+':')).sort((a,b)=>a.d.localeCompare(b.d));const tot=R.L.reduce((a,l)=>a+l.pv,0);
-   return `<div class="pumt ${R.miss?'miss':''}"><div class="pumh"><b>${esc(mName(m))}</b><small>${esc([...entrs(m),...(m.demos||[])].filter(Boolean).sort().map(d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})).join(' · '))}</small><span class="pumt-t">${puH(tot)}</span></div>
+   return `<div class="pumt ${R.miss?'miss':''}"><div class="pumh"><b>${esc(mName(m))}</b><small>${esc((x=>[...x.E,...x.D])(puDates(m)).filter(Boolean).sort().map(d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})).join(' · '))}</small><span class="pumt-t">${puH(tot)}</span></div>
     <div class="pumf"><label>Terrain de mise en place${ed?'':':'}${ed?`<input class="in" maxlength="4" placeholder="OACI" value="${esc(R.icao)}" onchange="puMx('${m.id}','icao',this.value)">`:` <b>${esc(R.icao||'—')}</b>`}</label>
      <span class="small ${R.miss==='icao?'?'bad':'muted'}">${R.ap?esc(R.ap[0].replace(/ (International )?Airport$| Air Base$/,''))+' · '+Math.round(R.dMep)+' Nm de Salon, '+puH(R.tMep)+' par avion':R.geo?'Estimé : posé sur '+esc(m.city)+' · '+Math.round(R.dMep)+' Nm de Salon, '+puH(R.tMep)+' par avion (forfaits ENT 1h00 · DEMO 45 min)':R.icao?'Code OACI inconnu de l\'appli : ajoutez le vol de mise en place à la main':'Code OACI à saisir'}</span></div>
     <div class="pumf"><label>Show center</label>${R.dv?`<span class="small" style="color:#15803d">✓ coordonnées du DV${R.dSc!=null?' · '+Math.round(R.dSc)+' Nm du terrain, '+puH(r5(R.tr))+' aller-retour':''}</span>`:ed?`<input class="in" placeholder="Coordonnées estimées du show center (ex. 47°17,3' N 002°21,1' W)" value="${esc((Y.mx[m.id]||{}).sc||'')}" onchange="puMx('${m.id}','sc',this.value)"><span class="small ${R.est?'muted':'bad'}">${R.est?'estimées'+(R.dSc!=null?' · '+Math.round(R.dSc)+' Nm du terrain, '+puH(r5(R.tr))+' aller-retour':''):'Le DV n\'a pas encore donné le show center : donnez des coordonnées estimées.'}</span>`:'<span class="small muted">pas encore connu</span>'}</div>
+    ${R.fo?`<div class="pumf"><span class="small muted">Le Bourget : entraînements mardi et mercredi, démos vendredi, samedi et dimanche · 30 min par avion chacun (4h00 pour 8 avions).</span></div>`:''}
+    ${R.pos&&R.dMep>PU_VIA_NM?`<div class="pumf"><label>Escale technique${ed?`<select class="in" style="width:auto;min-width:230px" onchange="puMx('${m.id}','via',this.value)">${PU_VIA_L.map(c=>`<option value="${c}" ${(R.via||'')===c?'selected':''}>${c} · ${esc(PF_AD[c][0].replace(/ (International )?Airport$| Air Base$| \(BA \d+\) Air Base$/,''))}</option>`).join('')}<option value="-" ${!R.via?'selected':''}>Vol direct</option></select>`:` <b>${esc(R.via||'vol direct')}</b>`}</label><span class="small muted">${Math.round(R.dMep)} Nm de Salon : au-delà de ${PU_VIA_NM} Nm, aller et retour passent par un terrain militaire (chaque branche + ${PU_MEP_PLUS} min par avion) · ${puH(R.tMep)} par avion.</span></div>`:''}
     <div class="pumc">${R.L.map(l=>`<span><small>${l.mis.split(' ')[0]} ${new Date(l.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small><b>${puH(l.pv)}</b></span>`).join('')||'<span class="small muted">Dates à saisir dans le meeting.</span>'}</div></div>`}).join(''):'<p class="small muted">Aucun meeting en '+y+'.</p>'}</section>`;
  /* 5. semaine par semaine */
  const mo=S.puMo!=null&&S.puMo<NM?S.puMo:(curM>=0&&curM<NM?curM:0),mk=M[mo].k,LM=Y.lines.filter(l=>l.d.slice(0,7)===mk&&P.in(l.d)),W2={},OF={};
@@ -3792,7 +3833,7 @@ function vPu(tabs){const y=puYear(),Y=puY(y),ed=puEd(),{M,t,P}=puSum(Y,y),NM=M.l
  return `${head}${S.puBusy?ldBan('Lecture des plaquettes de l\'agenda…',PU_LD):S.puXB?ldBan('Préparation du fichier Excel…',PU_LD):''}<div class="puw0">${big}${todoH}${chart}${list}${meetH}${foot}</div>`}
 /* ---------- actions ---------- */
 function puQuick(id){const y=puYear(),l=puY(y).lines.find(x=>x.id===id);if(!l)return;puPut(y,{up:[Object.assign({},l,{st:'ok',rv:l.pv})]})}
-function puMx(mid,k,v){const y=puYear(),Y=puY(y),o=Object.assign({icao:'',sc:''},Y.mx[mid]||{});o[k]=k==='icao'?String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4):String(v).trim();
+function puMx(mid,k,v){const y=puYear(),Y=puY(y),o=Object.assign({icao:'',sc:''},Y.mx[mid]||{});o[k]=k==='via'&&v==='-'?'-':k==='icao'||k==='via'?String(v).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4):String(v).trim();
  if(k==='sc'&&o.sc&&!mtDM(o.sc)){toast('Coordonnées non reconnues (ex. 47°17,3\' N 002°21,1\' W)');return}
  if(k==='icao'&&o.icao&&!PF_AD[o.icao])toast('Code OACI inconnu de l\'appli : ajoutez le vol de mise en place à la main');
  Y.mx[mid]=o;const {up,del}=puMeetDiff(Y,puTour(y).L);
@@ -8941,7 +8982,12 @@ $('filein').addEventListener('change',async e=>{
  let raf=0;const bp=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;bnavPos()})};
  window.addEventListener('scroll',bp,{passive:true});window.addEventListener('resize',bp);
  if(vv){let t=0;const f=()=>{bp();clearTimeout(t);t=setTimeout(()=>{document.body.classList.toggle('zoomed',zm());if(!typing())bnavFix()},150)};vv.addEventListener('resize',f);vv.addEventListener('scroll',bp)}
- setInterval(()=>{if(!document.hidden)bnavPos()},1500);
+ /* filet de sécurité, une fois par seconde : la barre du bas ne doit jamais rester cachée ni hors de l'écran
+    (clavier fermé sans perte du focus, mode impression oublié, position calculée trop bas…) */
+ setInterval(()=>{if(document.hidden)return;sync();if(!typing())document.body.classList.remove('kb');const b=document.querySelector('.bnav');if(!b)return;
+  if(b.style.display==='none')b.style.display='';if(!document.querySelector('.fiche'))document.body.classList.remove('printmode');
+  bnavPos();if(getComputedStyle(b).display==='none')return;const r=b.getBoundingClientRect(),vb=vv?vv.height+vv.offsetTop:window.innerHeight,lim=Math.max(vb,window.innerHeight);
+  if(r.top>=lim-8||r.bottom<=8||r.height<20){b.style.top='';b.style.bottom='';b.style.transform=''}},1000);
  window.addEventListener('orientationchange',()=>setTimeout(bnavFix,400));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bnavFix,300)});})();
 /* ---- Application installable sur téléphone (PWA) ---- */
