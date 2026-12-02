@@ -1696,7 +1696,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796200925';
+const APP_V='1796201958';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -4872,6 +4872,10 @@ const pcT=f=>({m:'T1',d:'T2',a:'T3'})[pcPer(f.time)];
 /* PC mis à la main sur un vol qu'il n'a pas coché */
 function pcNotOk(w,f,x){return x&&!x.pcOpt&&!x.res&&!pcAvail(x,f,w)}
 const pcNotOkTxt=(f,x)=>pcShort(x)+' n\'est pas dispo le '+PC_J[f.d].toLowerCase()+' pour le '+pcT(f)+' ('+f.time.replace(':','h')+')';
+/* Tonio (Cne HAUSER) PC au moins une fois dans la semaine : renvoie ses jours (« mer., jeu. »), sinon '' */
+function pcTonioIn(w){const W=pcWk(w),t=(DB.members||[]).find(x=>/\btonio\b/i.test([x.nick,x.first].join(' '))||/^hauser$/i.test(String(x.last||'').trim()));if(!t||!W)return '';
+ const d=[...new Set((W.fl||[]).filter(f=>!f.no&&(W.prop||{})[f.id]===t.id).map(f=>f.d))].sort();return d.map(i=>PC_J[i].slice(0,3).toLowerCase()+'.').join(', ')}
+function pcTonioMsg(){openSheet(()=>`<div class="sh"><div class="t"><div class="q">Secrétaires prévenues</div></div><button class="ib" onclick="closeSheet()" aria-label="Fermer">${ic('x',18)}</button></div><div class="sb" style="text-align:center;padding:18px 8px"><div style="font-size:46px">✉️</div><p style="font-size:16px;margin:8px 0"><b>Les secrétaires ont bien été prévenues</b> de la présence de Tonio.</p><p class="muted small">Mail envoyé au secrétariat de l'escadron et notification PAF OPS aux secrétaires et au chef ops.</p><button class="btn pri" onclick="closeSheet()">OK</button></div>`)}
 async function pcValidate(w){if(pcAskL(w).length){toast('Confirmez d\'abord les vols marqués « PC ? »');return}const W=pcWk(w),miss=W.fl.filter(f=>!f.no&&!(W.prop||{})[f.id]).length;
  const bad=W.fl.filter(f=>!f.no).sort(pcFsort).map(f=>({f,x:DB.members.find(y=>y.id===(W.prop||{})[f.id])})).filter(o=>pcNotOk(w,o.f,o.x));
  if(bad.length&&!confirm(bad.map(o=>'• '+pcNotOkTxt(o.f,o.x)).join('\n')+'\n\nValider quand même ?'))return;
@@ -4882,14 +4886,14 @@ async function pcValidate(w){if(pcAskL(w).length){toast('Confirmez d\'abord les 
  if(!isOnline()){toast('Planning validé · chaque PC reçoit une notification (maquette)');return}
  await pcSync();let r;try{r=await api('pcValidate',{w,cal:!!(pcDB().cal&&pcDB().calW!==false)})}catch(e){r={error:'Connexion impossible : le planning est validé mais les PC ne sont pas encore prévenus'}}
  if(r&&r.wr){Object.keys(r.wr).forEach(id=>{const f=W.fl.find(x=>x.id===id);if(f){f.pcW=r.wr[id];f.pcExt=''}});save()}
- toast(r.error||('Planning validé · '+r.notified+' PC prévenu'+(r.notified>1?'s':'')+(r.cal!=null?' · '+r.cal+' plaquette'+(r.cal>1?'s':'')+' complétée'+(r.cal>1?'s':''):'')+(r.calErr?' · agenda : '+r.calErr:'')))}
+ toast(r.error||('Planning validé · '+r.notified+' PC prévenu'+(r.notified>1?'s':'')+(r.cal!=null?' · '+r.cal+' plaquette'+(r.cal>1?'s':'')+' complétée'+(r.cal>1?'s':''):'')+(r.calErr?' · agenda : '+r.calErr:'')));if(r&&r.tonio)pcTonioMsg()}
 async function pcChange(w,fid,mid){const W=pcWk(w),f=W.fl.find(x=>x.id===fid),old=(W.prop||{})[fid]||'',x=DB.members.find(y=>y.id===mid);if(!f||old===mid)return;
  if(pcNotOk(w,f,x)&&!confirm(pcNotOkTxt(f,x)+'.\n\nLe mettre quand même ?')){render();return}
  W.prop=W.prop||{};W.prop[fid]=mid;W.man=W.man||{};if(mid)W.man[fid]=1;else delete W.man[fid];f.pcExt='';W.chg=(W.chg||0)+1;save();render();
  if(!isOnline()){toast('PC changé · '+PC_J[f.d].toLowerCase()+' '+f.time.replace(':','h')+' : '+(x?pcName(x):'à pourvoir')+' · plaquette mise à jour (maquette)');return}
  await pcSync();let r;try{r=await api('pcChange',{w,fid,old})}catch(e){r={error:'Connexion impossible : le changement est enregistré, la plaquette sera mise à jour à la prochaine validation'}}
  if(r&&!r.error&&!x)f.pcW=undefined;if(r&&r.wr){Object.keys(r.wr).forEach(id=>{const g=W.fl.find(y=>y.id===id);if(g){g.pcW=r.wr[id];g.pcExt=''}});save();render()}
- toast(r.error||('PC changé · '+(x?pcName(x):'à pourvoir')+(r.cal!=null?' · plaquette mise à jour':'')+(r.calErr?' · agenda : '+r.calErr:'')+(x||old?' · PC prévenu'+(x&&old?'s':''):'')))}
+ toast(r.error||('PC changé · '+(x?pcName(x):'à pourvoir')+(r.cal!=null?' · plaquette mise à jour':'')+(r.calErr?' · agenda : '+r.calErr:'')+(x||old?' · PC prévenu'+(x&&old?'s':''):'')));if(r&&r.tonio)pcTonioMsg()}
 function pcUnval(w){if(!confirm('Rouvrir le planning de cette semaine pour le modifier ?'))return;pcWk(w).val=null;save();render()}
 async function pcRelance(w){const L=pcTodo(w);if(!L.length)return;if(!isOnline()){toast('Rappel envoyé à '+L.map(pcShort).join(', ')+' (maquette)');return}
  await pcSync();let r;try{r=await api('pcRelance',{w})}catch(e){r={error:'Connexion impossible'}}toast(r.error||('Notification envoyée à '+r.n+' PC'))}
@@ -5013,7 +5017,7 @@ function vPc(tabs){const chef=isChef(),me=pcMe(),M=pcMembers();
   `<div class="pcplan">${PC_J.map((j,d)=>{const L=F.filter(f=>f.d===d);return `<div class="pcpd"><b>${PC_JS[d]} ${pcDay(w,d)}</b>${L.length?L.map(f=>{const cur=W.prop[f.id]||'',x=DB.members.find(y=>y.id===cur),ok=x&&(x.pcOpt||x.res||!!(W.man&&W.man[f.id])||pcAvail(x,f,w));
     const none=cur==='-';return `<div class="pcpf ${cur?'':'miss'}"><span class="pct">${f.time.replace(':','h')}</span>${W.val&&!isChef()?pcChipF(f,x,0,W):`<select class="in pcsel" style="--c:${x?pcCol(x):none?'var(--muted)':'var(--bad)'}" onchange="${W.val?'pcChange':'pcSetProp'}('${w}','${f.id}',this.value)"><option value="">À pourvoir</option><option value="-" ${none?'selected':''}>Aucun PC (pas besoin)</option>${M.map(y=>`<option value="${y.id}" ${y.id===cur?'selected':''}>${esc(pcName(y))}${y.pcOpt?'  (option)':pcAvail(y,f,w)?(y.res?'  ✓ présent':'  ✓ dispo'):'  (pas dispo)'}</option>`).join('')}</select>`}${x&&!ok?`<small class="bad">pas dispo</small>`:''}</div>`}).join(''):'<span class="small muted">—</span>'}</div>`}).join('')}</div>
    <div class="pccnt">${M.map(x=>`<span>${pcChip(x)} <b>${cntW[x.id]}</b>${(()=>{const o=pcWho(x);return o&&+o.min>0?`<small class="muted"> / ${o.min}${+o.max>+o.min?'–'+o.max:''}</small>`:''})()}</span>`).join('')}</div>
-   ${W.val?`${isChef()?`<p class="hint" style="margin-top:4px">Semaine validée : changez un PC directement dans son menu. ${pcDB().cal&&pcDB().calW!==false?'La plaquette de l\'agenda est mise à jour aussitôt, ':''}l'ancien et le nouveau PC sont prévenus.</p>`:''}<div class="pcbtns"><button class="btn" onclick="pcUnval('${w}')">${ic('edit',15)} Rouvrir toute la semaine</button></div>`:`<div class="pcbtns"><button class="btn" onclick="pcDoPropose('${w}')">${ic('target',15)} Recalculer</button><button class="btn pri big" onclick="pcValidate('${w}')">${ic('check',18)} Valider et prévenir les PC</button></div>
+   ${W.val?`${isChef()?`<p class="hint" style="margin-top:4px">Semaine validée : changez un PC directement dans son menu. ${pcDB().cal&&pcDB().calW!==false?'La plaquette de l\'agenda est mise à jour aussitôt, ':''}l'ancien et le nouveau PC sont prévenus.</p>`:''}<div class="pcbtns"><button class="btn" onclick="pcUnval('${w}')">${ic('edit',15)} Rouvrir toute la semaine</button></div>`:`<div class="pcbtns"><button class="btn" onclick="pcDoPropose('${w}')">${ic('target',15)} Recalculer</button><button class="btn pri big" onclick="pcValidate('${w}')">${ic('check',18)} Valider et prévenir les PC${pcTonioIn(w)?' et les secrétaires':''}</button></div>${pcTonioIn(w)?`<p class="hint">🧑‍✈️ Tonio est PC cette semaine (${pcTonioIn(w)}) : à la validation, les secrétaires reçoivent un mail et une notification PAF OPS.</p>`:''}
    <p class="hint">Dans chaque menu, tout le monde est proposé ; « ✓ dispo » marque ceux qui ont coché ce vol. Tonio, quand il est présent, est PC de base (sauf le vendredi T2, réservé au 9). À la validation, chaque PC reçoit une notification avec ses vols${pcDB().cal&&pcDB().calW!==false?' et « 🎙️ PC = … » s\'inscrit en haut de la description des plaquettes':''}.</p>`}`}
   </div></section>`;
  // 4. Bilan
