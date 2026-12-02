@@ -675,6 +675,8 @@ html:has(.cpxfs),html:has(.cpxfs) body{overflow:hidden}
 .og-leg{margin-top:14px;font-size:12.5px;color:var(--muted)}
 @media (max-width:980px){.og-cols{grid-template-columns:1fr;border-top:0;padding-top:0;border-left:2px solid var(--fg);margin-left:10px;padding-left:16px}.og-col::before{left:-18px;top:12px;height:0;width:16px;border-left:0;border-top:2px solid var(--fg)}.og-col{padding-top:4px}.og-top{justify-content:flex-start}.og-top::after{left:10px}.og-cmdb{min-width:0;width:100%}.og-apr{grid-template-columns:1fr}}
 @media print{.org .og-box{break-inside:avoid}}
+.hgdur{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:560px){.hgdur{grid-template-columns:1fr}}
+.cam-his{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-top:10px}.cam-his>b{font-size:12px;text-transform:uppercase;color:var(--muted)}.cam-his div{border-top:1px solid var(--line);padding:3px 0}.cam-his span{color:var(--muted);font-variant-numeric:tabular-nums}
 .cam-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.cam-card{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:12px 14px}
 .cam-ch{display:flex;align-items:center;gap:12px}.cam-ch b{display:block;font-size:18px}.cam-st{font-weight:800;font-size:15px}.cam-cp{margin-top:6px;font-size:14px}.cam-cn{margin-top:4px;font-size:13px;color:var(--muted)}
 .cam-dn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.cam-ar{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:24px;font-weight:800;cursor:pointer;color:var(--fg)}
@@ -1696,7 +1698,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796205313';
+const APP_V='1796206399';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -4713,10 +4715,12 @@ function vCam(tabs){const ed=camEd(),t=S.camT||Date.now(),ym=S.camM||iso(new Dat
  <section class="card cam-mapc"><h2 class="pch">Où sont les camions ?</h2>${slider}${camMap(t)}<p class="small muted">Trait plein : trajets à venir · pointillé clair : passés · le camion 1 est bleu, le 2 est rouge.</p></section>
  <section class="card"><div class="cam-mh"><button class="btn sm" onclick="S.camM='${mv(-1)}';render()">‹</button><h2 class="pch" style="margin:0">${new Date(Y,M-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><button class="btn sm" onclick="S.camM='${mv(1)}';render()">›</button></div>${camFrise(ym)}
   <p class="small muted" style="margin-top:8px">Hachuré : sur la route · plein : sur le meeting · touchez un jour pour voir les camions ce jour-là, une barre pour la modifier.</p></section>
- <section class="card"><h2 class="pch">Prochains mouvements</h2>${up.length?`<div class="cam-ev">${up.map(e=>`<button class="cam-e" onclick="camOpen('${e.a.id}')" style="--c:${CAM_C[e.a.cam]}">${camTruck(e.a.cam,38)}<span><small>${camFmt(e.s)}</small>Camion ${e.a.cam} ${e.txt}${camDrv(e.a)?`<i>${esc(camDrv(e.a))}</i>`:''}</span></button>`).join('')}</div>`:`<p class="muted">Aucun mouvement prévu.${ed?' Utilisez « Affecter un camion ».':''}</p>`}</section>`}
+ ${(camDB().log||[]).length?`<section class="card"><h2 class="pch">Dernières modifications</h2><div class="cam-his">${camDB().log.slice(-8).reverse().map(x=>`<div><span>${camWhen(x.t)}</span> <b>${esc(x.by||'?')}</b> ${esc(x.w||'')}</div>`).join('')}</div></section>`:''}
+ <section class="card"><h2 class="pch">Prochains mouvements</h2>${up.length?`<div class="cam-ev">${up.map(e=>`<button class="cam-e" onclick="camOpen('${e.a.id}')" style="--c:${CAM_C[e.a.cam]}">${camTruck(e.a.cam,38)}<span><small>${camFmt(e.s)}</small>Camion ${e.a.cam} ${e.txt}${camDrv(e.a)?`<i>${esc(camDrv(e.a))}</i>`:''}${e.a.by?`<i>modifié par ${esc(e.a.by)} le ${camWhen(e.a.t)}</i>`:''}</span></button>`).join('')}</div>`:`<p class="muted">Aucun mouvement prévu.${ed?' Utilisez « Affecter un camion ».':''}</p>`}</section>`}
 /* fiche d'affectation */
 function camGo(n){S.camT=(S.camT||Date.now())+n*864e5;render()}
 function camSetD(v){if(!v)return;const d=new Date(v+'T12:00').getTime();S.camT=iso(new Date())===v?0:d;S.camM=v.slice(0,7);render()}
+const camWhen=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(' ',' à ').replace(':','h');
 function camKm(p){if(!p)return 0;const R=6371,r=x=>x*Math.PI/180,dl=r(p[0]-CAM_SALON[0]),dn=r(p[1]-CAM_SALON[1]),a=Math.sin(dl/2)**2+Math.cos(r(CAM_SALON[0]))*Math.cos(r(p[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(a))*1.25}
 const camLoc=ms=>{const d=new Date(ms);return iso(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function camSug(){const d=S.camDr,m=camM(d);if(!m)return;const ds=[...entrs(m),...(m.demos||[])].filter(Boolean).sort();if(!ds.length)return;
@@ -4736,6 +4740,7 @@ function camSheet(){const d=S.camDr,ed=camEd(),y=new Date().getFullYear(),ms=(DB
   ${ed&&d.mid?`<button class="btn sm ghost" onclick="camSug();camRe()">Proposer les horaires</button> <span class="small muted">${d.km?`≈ ${d.km} km par la route, ${d.h} h de trajet · arrivée la veille du premier vol à 16h00, départ le soir de la dernière démo`:''}</span>`:''}
   <p class="small muted">Retour laissé vide : le camion enchaîne directement sur son meeting suivant.</p>
   <label class="l">Note</label><textarea class="in" rows="2" ${dis} oninput="S.camDr.note=this.value" placeholder="Ex. : remorque groupe de parc, passage par Cazaux…">${esc(d.note||'')}</textarea>
+  ${(d.h||[]).length?`<div class="cam-his"><b>Historique</b>${d.h.slice().reverse().map(x=>`<div><span>${camWhen(x.t)}</span> <b>${esc(x.by||'?')}</b> ${esc(x.w||'')}</div>`).join('')}</div>`:''}
   ${clash.length?`<div class="cam-warn">⚠ Chevauche : ${clash.map(o=>`camion ${o.cam} sur ${esc(camName(o))}${o.drv&&o.drv===d.drv?' (même chauffeur)':''}`).join(' · ')}</div>`:''}
   ${ed?`<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" onclick="camSave()">Enregistrer</button>${camDB().L.some(x=>x.id===d.id)?`<button class="btn ghost" style="color:var(--bad)" onclick="camDel('${d.id}')">Supprimer</button>`:''}</div>`:''}
  </div>`}
@@ -9173,7 +9178,21 @@ async function hgSave(L){render();if($('ov')&&!$('ov').hidden&&S.hgSel)$('sheet'
 function hgFreePos(h){const H=hgDB(),occ=new Set(H.ac.map(a=>a.pos));return Object.keys(HG_POS).filter(k=>!!HG_POS[k].h===h&&!occ.has(k))[0]||''}
 /* fiche d'un avion */
 function hgOpen(id){const a=hgDB().ac.find(x=>x.id===id);if(!a)return;S.hgSel=id;S.hgDr=JSON.parse(JSON.stringify(a));openSheet(()=>hgSheet(id))}
-function hgDf(k,v){const d=S.hgDr;if(!d)return;d[k]=v;if(k==='s'){if(v==='dep'&&!(HG_POS[d.pos]||{}).h)d.pos=hgFreePos(true)||d.pos;else if(v!=='dep'&&!d.pos)d.pos=hgFreePos(false)||d.pos}$('sheet').innerHTML=hgSheet(S.hgSel)}
+/* Indisponibilité : mise en dépannage, durée du chantier, sortie estimée — on saisit deux des trois, le troisième se calcule */
+const hgLoc=ms=>{const d=new Date(ms);return iso(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const hgEtaTxt=ms=>{const d=new Date(ms);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'')};
+function hgDurTxt(h){h=Math.round(+h||0);if(!h)return '';const j=Math.floor(h/24),r=h%24;return (j?j+' j':'')+(j&&r?' ':'')+(r?r+' h':'')}
+function hgDurBox(a,ro){const u=S.hgU||(+a.dch>=48?'j':'h'),v=+a.dch?(u==='j'?Math.round(+a.dch/24*10)/10:Math.round(+a.dch)):'',left=a.dout?new Date(a.dout).getTime()-Date.now():0;
+ return `<label class="l">Mis en dépannage le</label><input class="in" type="datetime-local" ${ro} value="${esc(a.dd0||'')}" onchange="hgDur('d0',this.value)">
+ <div class="hgdur"><div><label class="l">Durée estimée du chantier</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="in" type="number" min="0" step="${u==='j'?'0.5':'1'}" inputmode="decimal" ${ro} value="${v}" placeholder="—" onchange="hgDur('n',this.value)" style="flex:1"><select class="in" ${ro} style="width:auto" onchange="S.hgU=this.value;hgDf('_u',1)"><option value="h" ${u==='h'?'selected':''}>heures</option><option value="j" ${u==='j'?'selected':''}>jours</option></select></div></div>
+ <div><label class="l">Sortie estimée</label><input class="in" type="datetime-local" ${ro} value="${esc(a.dout||'')}" onchange="hgDur('out',this.value)"></div></div>
+ ${a.dout?`<p class="small" style="margin:4px 0 0"><b>${hgDurTxt(a.dch)||'—'}</b> de chantier · sortie <b>${new Date(a.dout).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${left>0?` · <span class="muted">dans ${hgDurTxt(left/36e5)||'moins d\'1 h'}</span>`:left<0?' · <span style="color:var(--bad)">dépassée</span>':''}</p>`:`<p class="small muted" style="margin:4px 0 0">Renseignez la durée ou la date de sortie : l'autre se calcule.</p>`}`}
+function hgDur(k,v){const d=S.hgDr;if(!d)return;const T=s=>s?new Date(s).getTime():null;
+ if(k==='d0'){d.dd0=v;if(+d.dch&&T(v))d.dout=hgLoc(T(v)+d.dch*36e5);else if(d.dout&&T(v))d.dch=Math.max(0,Math.round((T(d.dout)-T(v))/36e5))}
+ if(k==='n'){const u=S.hgU||(+d.dch>=48?'j':'h'),h=Math.max(0,(+String(v).replace(',','.')||0)*(u==='j'?24:1));d.dch=h?Math.round(h):'';if(!d.dd0)d.dd0=hgLoc(Date.now());if(h)d.dout=hgLoc(T(d.dd0)+h*36e5)}
+ if(k==='out'){d.dout=v;if(!d.dd0)d.dd0=hgLoc(Date.now());if(T(v))d.dch=Math.max(0,Math.round((T(v)-T(d.dd0))/36e5))}
+ d.eta=d.dout?hgEtaTxt(T(d.dout)):'';$('sheet').innerHTML=hgSheet(S.hgSel)}
+function hgDf(k,v){const d=S.hgDr;if(!d)return;if(k==='_u'){$('sheet').innerHTML=hgSheet(S.hgSel);return}d[k]=v;if(k==='s'&&v==='dep'&&!d.dd0)d.dd0=hgLoc(Date.now());if(k==='s'){if(v==='dep'&&!(HG_POS[d.pos]||{}).h)d.pos=hgFreePos(true)||d.pos;else if(v!=='dep'&&!d.pos)d.pos=hgFreePos(false)||d.pos}$('sheet').innerHTML=hgSheet(S.hgSel)}
 const HG_DK=['s','pos','meca','pil','pax','fuel','smk','panne','eta'],hgDirty=()=>{const d=S.hgDr,a=d&&hgDB().ac.find(x=>x.id===d.id);return !!a&&HG_DK.some(k=>(d[k]||'')!==(a[k]||''))};
 async function hgValid(){const d=S.hgDr,a=d&&hgDB().ac.find(x=>x.id===d.id);if(!a)return;if(!hgDirty()){S.hgSel=null;closeSheet();return}const pos=d.pos||'';HG_DK.forEach(k=>{if(k!=='pos')a[k]=d[k]||''});S.hgSel=null;closeSheet();
  let ok;if(pos&&pos!==a.pos)ok=await hgMove(a.id,pos);else{a.pos=pos;ok=await hgSave([a])}if(ok!==false)toast('✓ Enregistré · '+(a.fin?'dérive '+a.fin+' · ':'')+'#'+a.sn)}
@@ -9190,7 +9209,7 @@ function hgSheet(id){const a0=hgDB().ac.find(x=>x.id===id),a=S.hgDr&&S.hgDr.id==
  ${fly?`<div class="hgg2"><div><label class="l">Mécano</label>${sel('meca',hgMecas(),'—')}</div><div><label class="l">Pilote</label>${sel('pil',hgPil(),'—')}</div></div>
   <label class="l">Carburant</label>${chips('fuel',HG_FUEL)}<input class="in" style="margin-top:6px" ${ro} placeholder="Autre plein, à la main (ex. 1 600 L)" value="${esc(a.fuel&&!HG_FUEL.includes(a.fuel)?a.fuel:'')}" onchange="hgDf('fuel',this.value.trim())"><label class="l">Fumigène (gauche / droite)</label>${chips('smk',HG_SMK)}
   <label class="l">Pax prévu</label>${txt('pax','Nom, même extérieur à l\'unité')}`:''}
- ${a.s==='dep'?`<label class="l">Ce qu'il a</label>${txt('panne','Panne, travaux en cours…',1)}<label class="l">Durée estimée</label>${txt('eta','ex. 2 h, demain midi, 3 jours')}`:''}
+ ${a.s==='dep'?`<label class="l">Ce qu'il a</label>${txt('panne','Panne, travaux en cours…',1)}${hgDurBox(a,ro)}`:''}
  <label class="l">Emplacement</label><select class="in" ${ro} onchange="hgDf('pos',this.value)"><option value="" ${!a.pos?'selected':''}>Hors ligne</option><optgroup label="Ligne de vol (sud → nord)">${[1,2,3,4,5,6,7,8].map(n=>`<option value="L${n}" ${a.pos==='L'+n?'selected':''}>Place ${n}</option>`).join('')}<option value="S1" ${a.pos==='S1'?'selected':''}>Spare 9</option><option value="S2" ${a.pos==='S2'?'selected':''}>Spare 10</option><option value="S3" ${a.pos==='S3'?'selected':''}>Spare 11</option></optgroup><optgroup label="Hangar HM1">${[1,2,3,4,5,6].map(n=>`<option value="H${n}" ${a.pos==='H'+n?'selected':''}>HM1 H${n}</option>`).join('')}</optgroup></select>
  ${a.t?`<p class="small muted" style="margin-top:10px">Mis à jour par ${esc(a.by||'?')} · ${new Date(+a.t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>`:''}
  ${ed?`<div class="hgfoot"><button class="btn" onclick="S.hgSel=null;closeSheet()">Annuler</button><button class="btn pri" onclick="hgValid()">${hgDirty()?'✓ Valider':'Fermer'}</button></div>`:''}</div>`}
