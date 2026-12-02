@@ -1696,7 +1696,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796202492';
+const APP_V='1796203151';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -4643,6 +4643,7 @@ const camT=s=>s?new Date(s).getTime():null;
 const camFmt=(s,o)=>s?new Date(s).toLocaleString('fr-FR',Object.assign({weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'},o||{})).replace(':','h'):'—';
 const camM=a=>(DB.meetings||[]).find(m=>m.id===a.mid)||null;
 const camName=a=>{const m=camM(a);return m?(m.city||mName(m)):(a.lieu||'Meeting')};
+const camNameP=a=>{const p=camPos(a);return camName(a)+(p&&camOut(p)?' ('+camPays(a,p)+')':'')};
 function camPos(a){if(a.pos)return a.pos;const m=camM(a);if(!m)return null;const mx=((puY(puYear()).mx||{})[m.id])||{},ic=String(mx.icao||m.icao||'').toUpperCase(),ad=PF_AD[ic];if(ad)return [ad[1],ad[2]];
  const k=puGk(m.city);return (DB.geo&&DB.geo[k])||puGeoOf(m)}
 const camDrv=a=>{const x=(DB.members||[]).find(z=>z.id===a.drv);return x?[x.grade,x.first,String(x.last||'').toUpperCase()].filter(Boolean).join(' '):''};
@@ -4659,19 +4660,35 @@ function camWhere(st){const S0=CAM_SALON;if(st.k==='salon')return S0;const p=cam
  if(st.k==='site')return p;if(st.k==='route'){const o=st.from?(camPos(st.from)||S0):S0;return [o[0]+(p[0]-o[0])*st.f,o[1]+(p[1]-o[1])*st.f]}
  return [p[0]+(S0[0]-p[0])*st.f,p[1]+(S0[1]-p[1])*st.f]}
 function camStTxt(n,t){const st=camState(n,t),a=st.a,nx=camL(n).find(x=>(camT(x.dep)||camT(x.arr)||0)>t);
- if(st.k==='salon')return {ico:'🏠',h:'À Salon',p:'Hangar nord · HM1',nx:nx?`Prochain départ ${camFmt(nx.dep||nx.arr)} → <b>${esc(camName(nx))}</b>${camDrv(nx)?' · '+esc(camDrv(nx)):''}`:'Aucun départ prévu'};
- if(st.k==='route')return {ico:'🛣️',h:'En route vers '+esc(camName(a)),p:'Arrivée prévue '+camFmt(a.arr),nx:camDrv(a)?'Chauffeur : '+esc(camDrv(a)):''};
- if(st.k==='site')return {ico:'📍',h:'Sur le meeting de '+esc(camName(a)),p:a.depM?'Repart '+camFmt(a.depM):'Départ non fixé',nx:camDrv(a)?'Chauffeur : '+esc(camDrv(a)):''};
+ if(st.k==='salon')return {ico:'🏠',h:'À Salon',p:'Hangar nord · HM1',nx:nx?`Prochain départ ${camFmt(nx.dep||nx.arr)} → <b>${esc(camNameP(nx))}</b>${camDrv(nx)?' · '+esc(camDrv(nx)):''}`:'Aucun départ prévu'};
+ if(st.k==='route')return {ico:'🛣️',h:'En route vers '+esc(camNameP(a)),p:'Arrivée prévue '+camFmt(a.arr),nx:camDrv(a)?'Chauffeur : '+esc(camDrv(a)):''};
+ if(st.k==='site')return {ico:'📍',h:'Sur le meeting de '+esc(camNameP(a)),p:a.depM?'Repart '+camFmt(a.depM):'Départ non fixé',nx:camDrv(a)?'Chauffeur : '+esc(camDrv(a)):''};
  return {ico:'🛣️',h:'Retour vers Salon',p:'Arrivée au hangar '+camFmt(a.ret),nx:camDrv(a)?'Chauffeur : '+esc(camDrv(a)):''}}
 /* camion vu de profil (logo et repères) */
 function camTruck(n,w){const c=n===2?'#dc2626':'#1d4ed8';return `<svg viewBox="0 0 64 26" width="${w||46}" height="${Math.round((w||46)*26/64)}" aria-hidden="true"><rect x="1" y="2" width="44" height="17" rx="2" fill="#1e3a8a"/><path d="M33 2h12v17H29z" fill="#dc2626"/><text x="38.5" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="system-ui">${n}</text><rect x="1" y="2" width="44" height="17" rx="2" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M47 7h8l5 6v6H47z" fill="#fff" stroke="#334155" stroke-width="1.2"/><path d="M50 9h4.5l3 4H50z" fill="#93c5fd"/><circle cx="9" cy="21" r="3.2" fill="#111"/><circle cx="17" cy="21" r="3.2" fill="#111"/><circle cx="38" cy="21" r="3.2" fill="#111"/><circle cx="55" cy="21" r="3.2" fill="#111"/></svg>`}
-function camMap(t){const pts=CAM_FR.map(p=>camPj(p[0],p[1]).join(',')).join(' '),co=CAM_CO.map(p=>camPj(p[0],p[1]).join(',')).join(' '),sal=camPj(...CAM_SALON);
+/* position à l'écran : en France telle quelle ; hors de France, sur le bord de la carte dans la bonne direction (tout reste lisible) */
+const CAM_PAYS=[['Luxembourg',49.4,50.2,5.7,6.55],['Suisse',45.8,47.8,5.9,10.5],['Tchéquie',48.5,51.1,12.1,18.9],['Autriche',46.4,49,9.5,17.2],['Belgique',49.5,51.5,2.5,6.4],['Pays-Bas',51.5,53.6,3.3,7.2],['Portugal',37,42.2,-9.6,-6.2],['Espagne',36,43.8,-9.4,3.3],['Royaume-Uni',49.9,58.7,-8.2,1.8],['Pologne',49,55,14.1,24.2],['Allemagne',47.2,55.1,5.9,15.1],['Italie',36.6,47.1,6.6,18.6],['Danemark',54.5,57.8,8,12.7],['Hongrie',45.7,48.6,16.1,22.9],['Slovaquie',47.7,49.6,16.8,22.6],['Croatie',42.4,46.6,13.5,19.5]];
+const camRaw=(la,lo)=>[(lo+5.6)*0.688*36+14,(51.6-la)*36+12];
+function camPays(a,p){const m=camM(a);if(m&&m.country)return m.country;const c=CAM_PAYS.find(c=>p[0]>=c[1]&&p[0]<=c[2]&&p[1]>=c[3]&&p[1]<=c[4]);return c?c[0]:'étranger'}
+function camOut(p){return p[1]>9.7||p[1]<-5.2||p[0]>51.2||p[0]<42.2&&!(p[1]>8.4&&p[1]<9.7&&p[0]>41.3)}
+function camDisp(p){const r=camRaw(p[0],p[1]);if(!camOut(p))return {x:r[0],y:r[1]};
+ const c=camRaw(46.6,2.5),dx=r[0]-c[0],dy=r[1]-c[1],X0=46,X1=364,Y0=36,Y1=356;let k=1e9;
+ if(dx>0)k=Math.min(k,(X1-c[0])/dx);if(dx<0)k=Math.min(k,(X0-c[0])/dx);if(dy>0)k=Math.min(k,(Y1-c[1])/dy);if(dy<0)k=Math.min(k,(Y0-c[1])/dy);
+ return {x:c[0]+dx*k,y:c[1]+dy*k,out:1,ang:Math.atan2(dy,dx)}}
+function camWhereD(st){const S0=CAM_SALON,D=camDisp;if(st.k==='salon')return D(S0);const p=camPos(st.a)||S0;if(st.k==='site')return D(p);
+ const lerp=(A,B,f)=>({x:A.x+(B.x-A.x)*f,y:A.y+(B.y-A.y)*f});if(st.k==='route'){const o=st.from?(camPos(st.from)||S0):S0;return lerp(D(o),D(p),st.f)}return lerp(D(p),D(S0),st.f)}
+function camMap(t){const pts=CAM_FR.map(p=>camPj(p[0],p[1]).join(',')).join(' '),co=CAM_CO.map(p=>camPj(p[0],p[1]).join(',')).join(' '),sd=camDisp(CAM_SALON),sal=[sd.x,sd.y];
  const L=camL(),seen=new Set(),mk=[],rt=[];
- L.forEach(a=>{const p=camPos(a);if(!p)return;const q=camPj(p[0],p[1]),fut=(camT(a.ret)||camT(a.depM)||camT(a.arr)||0)>=t-864e5,c=CAM_C[a.cam];
+ L.forEach(a=>{const p=camPos(a);if(!p)return;const d=camDisp(p),q=[d.x,d.y],fut=(camT(a.ret)||camT(a.depM)||camT(a.arr)||0)>=t-864e5,c=CAM_C[a.cam];
   rt.push(`<path d="M${sal[0]},${sal[1]} Q${(sal[0]+q[0])/2+(a.cam===2?14:-14)},${(sal[1]+q[1])/2-26} ${q[0]},${q[1]}" fill="none" stroke="${c}" stroke-width="${fut?2.6:1.4}" stroke-dasharray="${fut?'7 5':'3 5'}" opacity="${fut?.85:.35}"/>`);
-  const k=Math.round(q[0])+','+Math.round(q[1]);if(seen.has(k))return;seen.add(k);const out=p[1]>10.2||p[1]<-5.6||p[0]>51.6||p[0]<41;
-  mk.push(`<g><circle cx="${q[0]}" cy="${q[1]}" r="6" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${q[0]+9}" y="${q[1]+4}" font-size="12" font-weight="800" fill="var(--fg)" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${esc(camName(a))}${out?' ↗':''}</text></g>`)});
- const tk=[1,2].map(n=>{const st=camState(n,t),w=camWhere(st),q=camPj(w[0],w[1]),home=st.k==='salon',dx=home?16:(n===1?-30:-12),dy=home?(n===1?-27:-6):(n===1?-30:6);return `<g transform="translate(${q[0]+dx},${q[1]+dy})"><g class="cam-tk">${camTruck(n,52)}</g></g>`}).join('');
+  const k=Math.round(q[0])+','+Math.round(q[1]);if(seen.has(k))return;seen.add(k);
+  if(!d.out){mk.push(`<g><circle cx="${q[0]}" cy="${q[1]}" r="6" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${q[0]+9}" y="${q[1]+4}" font-size="12" font-weight="800" fill="var(--fg)" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${esc(camName(a))}</text></g>`);return}
+  const right=q[0]>300,left=q[0]<110,top=q[1]<70,anc=right?'end':left?'start':'middle',tx=right?q[0]-14:left?q[0]+14:q[0],ty=top?q[1]+22:right||left?q[1]-6:q[1]-30,deg=d.ang*180/Math.PI;
+  mk.push(`<g><circle cx="${q[0]}" cy="${q[1]}" r="9" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="${q[0]}" y="${q[1]+4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${['→','↘','↓','↙','←','↖','↑','↗'][((Math.round(deg/45)%8)+8)%8]}</text>
+   <text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="12.5" font-weight="900" fill="var(--fg)" paint-order="stroke" stroke="var(--surface)" stroke-width="4">${esc(camName(a))} (${esc(camPays(a,p))})</text>
+   <text x="${tx}" y="${ty+14}" text-anchor="${anc}" font-size="11" font-weight="700" fill="var(--muted)" paint-order="stroke" stroke="var(--surface)" stroke-width="4">hors carte · ≈ ${Math.round(camKm(p)/10)*10} km de Salon</text></g>`)});
+ const tk=[1,2].map(n=>{const st=camState(n,t),q=camWhereD(st),home=st.k==='salon',far=!home&&q.out;let x=q.x+(home?16:far?-62:(n===1?-30:-12)),y=q.y+(home?(n===1?-27:-6):far?(q.y<70?40:16)+(n===2?26:0):(n===1?-30:6));
+  x=Math.max(2,Math.min(410-56,x));y=Math.max(2,Math.min(395-26,y));return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><g class="cam-tk">${camTruck(n,52)}</g></g>`}).join('');
  return `<svg viewBox="0 0 410 395" class="cam-map" role="img" aria-label="Carte de France des camions"><defs><pattern id="camg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--line)" stroke-width=".6"/></pattern></defs>
   <rect width="410" height="395" fill="url(#camg)" opacity=".6"/><polygon points="${pts}" fill="var(--surface2)" stroke="var(--fg)" stroke-width="1.6" stroke-linejoin="round"/><polygon points="${co}" fill="var(--surface2)" stroke="var(--fg)" stroke-width="1.4"/>
   ${rt.join('')}${mk.join('')}
