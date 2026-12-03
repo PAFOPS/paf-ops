@@ -677,6 +677,7 @@ html:has(.cpxfs),html:has(.cpxfs) body{overflow:hidden}
 @media print{.org .og-box{break-inside:avoid}}
 #syncp{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none}
 .npo{display:flex;flex-direction:column;gap:6px}.npo button{text-align:left;font:inherit;color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}.npo button b{display:block;font-size:14px}.npo button span{font-size:12.5px;color:var(--muted)}.npo button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--surface))}
+.n9box{border-left:4px solid #0ea5e9}.n9d{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:8px 12px;margin:0 0 8px}.n9h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.n9h span{font-weight:800;color:var(--c);font-size:13px}.n9s{margin:6px 0;padding-left:20px;font-size:13px}.n9a{margin:4px 0 6px;padding-left:4px;list-style:none;font-size:13px;font-weight:700}
 .hgdur{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media (max-width:560px){.hgdur{grid-template-columns:1fr}}
 .cam-his{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-top:10px}.cam-his>b{font-size:12px;text-transform:uppercase;color:var(--muted)}.cam-his div{border-top:1px solid var(--line);padding:3px 0}.cam-his span{color:var(--muted);font-variant-numeric:tabular-nums}
 .cam-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.cam-card{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:12px 14px}
@@ -1715,7 +1716,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796288643';
+const APP_V='1796302988';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -4968,7 +4969,7 @@ async function pcAgenda(w,quiet){
 function pcParsePC(raw){const m=String(raw||'').match(/^\s*(\d{1,2})?\s*"?([^"]*)"?/)||[],n=+m[1],nm=String(m[2]||'').trim().toLowerCase(),M=pcMembers();
  return (n&&M.find(x=>athN(x)===n))||(nm&&(M.find(x=>lc(x.nick)===nm||lc(x.last)===nm)||DB.members.find(x=>lc(x.nick)===nm||lc(x.last)===nm)))||null}
 function pcMergeFl(w,ev){const W=pcWk(w),old=new Map(W.fl.filter(f=>f.ev).map(f=>[f.ev,f]));let chg=0;
- const nf=ev.map(e=>{const o=old.get(e.id);const k=pcKind(e.title),same=o&&o.title===e.title;const f={id:o?o.id:uid(),ev:e.id,d:e.d,time:e.time,title:e.title,no:same?o.no:k!=='pc',ask:same?!!o.ask:k==='ask',pcW:o?o.pcW:undefined,pcExt:o?o.pcExt:''};
+ const nf=ev.map(e=>{const o=old.get(e.id);const k=pcKind(e.title),same=o&&o.title===e.title;const f={id:o?o.id:uid(),ev:e.id,d:e.d,time:e.time,title:e.title,n9:e.n9?1:0,no:same?o.no:k!=='pc',ask:same?!!o.ask:k==='ask',pcW:o?o.pcW:undefined,pcExt:o?o.pcExt:''};
   // L'agenda fait foi : si la ligne PC n'est plus celle que l'application a écrite, quelqu'un l'a changée à la main → on la reprend
   if(e.pc!=null&&e.pc!==f.pcW&&!f.no){const x=pcParsePC(e.pc);W.prop=W.prop||{};const v=x?x.id:'';if(W.prop[f.id]!==v||f.pcExt!==(x?'':e.pc))chg++;W.prop[f.id]=v;f.pcExt=x?'':e.pc;f.pcW=e.pc}
   return f});
@@ -5028,6 +5029,52 @@ function pcSetHTML(){const P=pcDB(),M=pcMembers(),O=n=>[0,1,2,3,4,5,6].map(i=>`<
   <div class="hint">Ordre : le vol habituel d'Athos 9, puis le réserviste présent sur tous ses jours, puis l'objectif d'Athos 9 (3 à 4) ; les autres se répartissent le reste à égalité, en tenant compte du compteur de la saison. Pour ajouter ou retirer un PC : cochez « Peut être PC » dans sa fiche de l'Unité.</div>
  </div><div class="sf"><span></span><button class="btn pri big" onclick="closeSheet();render();pcAuto()">${ic('check',18)} Terminé</button></div>`}
 /* ---- Vue ---- */
+/* ===== Délocalisation à Istres : le n°9, à la fois point central (Cirrus, Salon) et remplaçant (Alphajet, Istres) =====
+   On suit où est le 9 et où est sa voiture, tour par tour. Hypothèses (minutes, autour de l'heure de décollage T) :
+   Alphajet : à Istres de T-60 (briefing) à T+85 (vol + débriefing) · PC Cirrus : part de Salon à T-35, débriefing à Istres jusqu'à T+85, Cirrus ramené à Salon à T+100 · route Istres ↔ Salon : 30 min. */
+const N9_H={ajB:60,ajE:85,pcB:35,pcDeb:85,pcE:100,route:30};
+function n9Day(L,res){   // L : [{t:'HH:MM',k:'pc'|'aj'|'both',title}] triés · res : texte « réglé » éventuel
+ const H=N9_H,mm=s=>{const a=String(s||'0:0').split(':');return +a[0]*60+(+a[1]||0)},hh=m=>Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0'),out={lv:0,steps:[],acts:[]};
+ const A=L.map(x=>Object.assign({},x,{m:mm(x.t)})).sort((a,b)=>a.m-b.m);if(!A.length)return null;const up=v=>{if(v>out.lv)out.lv=v};
+ A.filter(a=>a.k==='both').forEach(a=>{up(2);out.acts.push('Le 9 est à la fois PC et en Alphajet sur le vol de '+hh(a.m)+' : impossible')});
+ const V=A.filter(a=>a.k!=='both');if(!V.length)return out;
+ const st=a=>a.k==='pc'?'Salon':'Istres',beg=a=>a.k==='pc'?a.m-H.pcB:a.m-H.ajB;
+ let P=st(V[0]),C=P;out.emb=P;out.steps.push('Embauche à '+P+' avec sa voiture');
+ V.forEach((a,i)=>{const nx=V[i+1];
+  if(a.k==='aj'){out.steps.push(hh(a.m)+' Alphajet à Istres (fin vers '+hh(a.m+H.ajE)+')');P='Istres';a.end=a.m+H.ajE}
+  else{const keep=nx&&nx.k==='aj'&&(beg(nx)-(a.m+H.pcE)<H.route);   // PC puis Alphajet trop proche : il reste à Istres
+   if(keep){out.steps.push(hh(a.m)+' PC Cirrus depuis Salon, débriefing à Istres ('+hh(a.m+H.pcDeb)+') et il y reste');P='Istres';a.end=a.m+H.pcDeb;up(2);out.acts.push('Cirrus resté à Istres après le PC de '+hh(a.m)+' : un autre PC doit embaucher à Salon, se faire emmener à Istres et le ramener')}
+   else{out.steps.push(hh(a.m)+' PC Cirrus depuis Salon, débriefing à Istres, Cirrus ramené à Salon vers '+hh(a.m+H.pcE));P='Salon';a.end=a.m+H.pcE}}
+  if(nx&&beg(nx)<a.end){up(2);out.acts.push('Trop serré : '+(a.k==='pc'?'le PC':'l\'Alphajet')+' de '+hh(a.m)+' finit vers '+hh(a.end)+', après le début du '+(nx.k==='pc'?'PC':'briefing Alphajet')+' de '+hh(nx.m)+' (à '+hh(beg(nx))+')')}
+  if(nx){const need=st(nx);if(need!==P){const gap=beg(nx)-a.end;
+    if(gap<H.route){up(2);out.acts.push('Pas le temps d\'aller de '+P+' à '+need+' entre '+hh(a.end)+' et '+hh(beg(nx))+' ('+Math.max(0,gap)+' min pour '+H.route+' min de route)')}
+    else if(C===P){out.steps.push(hh(a.end)+' route '+P+' → '+need+' avec sa voiture');C=need}
+    else{up(1);out.acts.push('Trouver un trajet '+P+' → '+need+' vers '+hh(a.end)+' (sa voiture est à '+C+')');out.steps.push(hh(a.end)+' trajet '+P+' → '+need+' à trouver')}
+    P=need}}});
+ if(P!==C){up(1);out.acts.push('Ce soir, il finit à '+P+' et sa voiture est à '+C+' : trouver un trajet '+P+' → '+C);out.steps.push('Fin de journée à '+P+', voiture à '+C)}
+ else out.steps.push('Fin de journée à '+P+', avec sa voiture');
+ if(res&&out.lv){out.res=res;out.lv0=out.lv;out.lv=0}
+ return out}
+
+const N9_P0='2027-02-08',N9_P1='2027-04-30';
+const n9Per=()=>{const P=pcDB().ist||{};return [P.d0||N9_P0,P.d1||N9_P1]};
+const n9Mem=()=>(DB.members||[]).find(x=>x.fn==='PILOTES'&&athN(x)===9)||null;
+function n9Week(w){const M=n9Mem();if(!M)return [];const W=pcW0(w),[p0,p1]=n9Per(),o=[];
+ for(let d=0;d<5;d++){const day=puAddD(w,d);if(day<p0||day>p1)continue;
+  const L=(W.fl||[]).filter(f=>f.d===d).map(f=>{const pc=W.prop&&W.prop[f.id]===M.id&&!f.no,aj=!!f.n9;return pc||aj?{t:f.time,k:pc&&aj?'both':pc?'pc':'aj',title:f.title}:null}).filter(Boolean);
+  if(!L.some(x=>x.k==='pc')||!L.some(x=>x.k!=='pc')){if(!L.some(x=>x.k==='both'))continue}
+  const r=n9Day(L,(W.n9ok||{})[d]);if(r)o.push(Object.assign(r,{d,day}))}
+ return o}
+function n9Card(w){const D=n9Week(w);if(!D.length)return '';const chef=isChef(),me=pcMe(),M=n9Mem(),ed=chef||(me&&M&&me.id===M.id);
+ const col=['#16a34a','#f59e0b','#dc2626'],lab=['Rien à organiser','À organiser','Impossible tel quel'];
+ return `<section class="dvbox pcbox n9box"><div class="dvsec"><h3 class="pch">🚗 Délocalisation Istres · le n°9 ${D.some(x=>x.lv===2)?'<span class="pill bad">À corriger</span>':D.some(x=>x.lv===1)?'<span class="pill sent">À organiser</span>':'<span class="pill ok">OK</span>'}</h3>
+  <p class="small muted" style="margin:-4px 0 10px">Les jours où ${M?esc(pcName(M)):'le 9'} est PC (Cirrus, Salon) et vole aussi en Alphajet (« 9 = » dans la plaquette) : où il doit embaucher, où est sa voiture, et ce qu'il faut prévoir.</p>
+  ${D.map(x=>`<div class="n9d" style="--c:${col[x.lv]}"><div class="n9h"><b>${PC_J[x.d]} ${pcDay(w,x.d)}</b><span>${x.res?'✅ Réglé : '+esc(x.res):lab[x.lv]}</span></div>
+   <ol class="n9s">${x.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${x.acts.length?`<ul class="n9a">${x.acts.map(t=>`<li>${x.lv0||x.lv===2?'⛔':'⚠️'} ${esc(t)}</li>`).join('')}</ul>`:''}
+   ${ed&&(x.acts.length)?(x.res?`<button class="btn sm ghost" onclick="n9Ok('${w}',${x.d},'')">Annuler « réglé »</button>`:`<button class="btn sm" onclick="n9Ok('${w}',${x.d})">✅ C'est réglé…</button>`):''}</div>`).join('')}
+  <p class="small muted" style="margin:8px 0 0">Hypothèses : Alphajet à Istres de T-1h à T+1h25 · PC Cirrus au départ de Salon à T-35 min, débriefing à Istres, Cirrus de retour à Salon à T+1h40 · route Istres ↔ Salon 30 min. Période : ${n9Per().map(fmtD).join(' → ')}</p></div></section>`}
+function n9Ok(w,d,v){if(v===undefined){v=prompt('Comment est-ce réglé ? (ex. covoiturage avec Athos 4, Cirrus ramené par Athos 18)','');if(v==null)return;v=v.trim()||'oui'}const W=pcWk(w);W.n9ok=W.n9ok||{};if(v)W.n9ok[d]=v.slice(0,120);else delete W.n9ok[d];save();render()}
+
 function vPc(tabs){const chef=isChef(),me=pcMe(),M=pcMembers();
  if(!S.pcW)S.pcW=pcNextWk();const w=S.pcW,W=pcW0(w),rel=pcWkRel(w);
  if(!isOnline()&&!chef&&!S.pcAs&&M[0])S.pcAs=M[0].id;
@@ -5049,7 +5096,7 @@ function vPc(tabs){const chef=isChef(),me=pcMe(),M=pcMembers();
   if(me&&me.res)mine=`<p class="small muted">Réserviste : le chef ops indique vos jours de présence, rien à remplir.</p>`;
   const cur=pcCurWk(),curS=planning(cur,'Cette semaine',1)||`<section class="dvbox pcbox"><div class="dvsec"><h3 class="pch">${ic('cal',18)} Cette semaine</h3><p class="small muted" style="margin:0">Semaine du ${pcWkLabel(cur)} : le planning n'est pas encore validé.</p></div></section>`;
   const nxt=Object.keys((DB.pc&&DB.pc.weeks)||{}).filter(k=>k>cur&&pcW0(k).val).sort(),cap=k=>pcWkRel(k)?pcWkRel(k).charAt(0).toUpperCase()+pcWkRel(k).slice(1):'Semaine du '+pcWkLabel(k);
-  return `${head}${demo}<div class="pccols">${curS}</div>${nxt.length?`<p class="small muted" style="margin:10px 0 4px">Semaines à venir validées : ${nxt.map(k=>`<button class="more" onclick="S.pcW='${k}';PCD=null;render()">${pcWkLabel(k)}</button>`).join(' · ')}</p>`:''}${w===cur?'':`${nav}<div class="pccols">${pcW0(w).val?planning(w,cap(w)):mine||`<p class="muted">Le planning de la semaine du ${pcWkLabel(w)} n'est pas encore validé.</p>`}</div>`}${w===cur?`<div class="pcbtns" style="margin-top:10px"><button class="btn" onclick="pcGoWk(1)">${ic('cal',15)} Semaine prochaine : mes dispos et le planning</button></div>`:''}`}
+  return `${head}${demo}${me&&n9Mem()&&me.id===n9Mem().id?n9Card(cur)+n9Card(pcNextWk()):''}<div class="pccols">${curS}</div>${nxt.length?`<p class="small muted" style="margin:10px 0 4px">Semaines à venir validées : ${nxt.map(k=>`<button class="more" onclick="S.pcW='${k}';PCD=null;render()">${pcWkLabel(k)}</button>`).join(' · ')}</p>`:''}${w===cur?'':`${nav}<div class="pccols">${pcW0(w).val?planning(w,cap(w)):mine||`<p class="muted">Le planning de la semaine du ${pcWkLabel(w)} n'est pas encore validé.</p>`}</div>`}${w===cur?`<div class="pcbtns" style="margin-top:10px"><button class="btn" onclick="pcGoWk(1)">${ic('cal',15)} Semaine prochaine : mes dispos et le planning</button></div>`:''}`}
  /* --- Chef ops --- */
  const step=(n,l,st)=>`<div class="pcst ${st}"><i>${st==='done'?ic('check',14):n}</i><span>${l}</span></div>`;
  const allIn=!todo.length&&M.length;
@@ -5082,7 +5129,7 @@ function vPc(tabs){const chef=isChef(),me=pcMe(),M=pcMembers();
  // 4. Bilan
  const tot=M.map(x=>({x,n:pcSeason(x.id)})),mx=Math.max(1,...tot.map(t=>t.n));
  const bil=`<section class="dvbox pcbox"><div class="dvsec"><h3 class="pch">${ic('star',18)} Bilan de la saison</h3>${tot.map(t=>`<div class="pcbar">${pcChip(t.x)}<span class="pcbt"><i style="width:${t.n/mx*100}%;background:${pcCol(t.x)}"></i></span><b>${t.n}</b></div>`).join('')}<p class="hint">PC des semaines validées.</p></div></section>`;
- return `${head}${nav}${steps}${askB}<div class="pccols">${myCard}${fl}${W.val?prop+disp:disp+prop}${bil}</div>`}
+ return `${head}${nav}${steps}${askB}${n9Card(w)}<div class="pccols">${myCard}${fl}${W.val?prop+disp:disp+prop}${bil}</div>`}
 
 /* ====================== RETEX : retours d'expérience par lieu ====================== */
 /* Une remarque = un lieu, une année, une rubrique (OPS, Rayonnement, Log, Comm), un type (synthèse du #5, remarque, compte rendu DT/CST ou Comm) et une diffusion (interne par défaut).
