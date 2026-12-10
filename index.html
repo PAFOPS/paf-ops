@@ -1716,7 +1716,7 @@ const S={view:'meetings',mid:null,filter:'all',q:''};
 let ROLE='chef';
 const isChef=()=>ROLE==='chef';
 /* Version de l'application : si une version plus récente est en ligne, un bandeau propose de recharger */
-const APP_V='1796459428';
+const APP_V='1796920673';
 function verCheck(){if(APP_V==='__APPV__'||typeof API_URL==='undefined')return;fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.match(/const APP_V='(\d+)'/);if(m&&+m[1]>+APP_V&&!document.getElementById('updb')){const d=document.createElement('div');d.id='updb';d.innerHTML=`<span>✨ Une mise à jour de PAF OPS est disponible.</span><button onclick="location.reload()">Recharger</button>`;document.body.appendChild(d)}}).catch(()=>{})}
 setTimeout(verCheck,8000);setInterval(verCheck,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 const myRx=()=>typeof ME!=='undefined'&&ME&&ME.rx?ME.rx:null;
@@ -5402,16 +5402,19 @@ function exSeed(){if(DB.exSeed27||!(isChef()||exIs7()))return;const TT={T1:'09:3
 function exMigrate(){Object.keys(DB.ex||{}).forEach(k=>{if(DB.ex[k]&&DB.ex[k].demo)delete DB.ex[k]});exSeed();Object.values(DB.ex||{}).forEach(e=>{if(!e||!e.c||e.v2)return;const c={},g={};Object.keys(e.c).forEach(k=>{const n=exMigKey(k);c[n]=(c[n]||0)+e.c[k];if(e.g&&e.g[k])g[n]=e.g[k]});e.c=c;e.g=g;e.v2=1;if(!e.box)e.box=exBoxOf(e.title)||8;if(!e.dom)e.dom={}})}
 /* Les vols de la semaine : agenda (comme les PC), vols des PC, fiches déjà remplies */
 const exWk=()=>S.exW||(S.exW=pcCurWk());
-/* Les vols de la semaine viennent de l'agenda « Opérations PAF » (lecture directe, ou liste des points centraux qui en est tirée).
-   Un même vol (même jour, même heure, même titre donc même nombre d'avions et même plein) n'apparaît qu'une fois. Les fiches reprises du classeur n'y figurent pas. */
-const exDup=f=>f.d+'|'+f.time+'|'+String(f.title||'').toUpperCase().replace(/\s+/g,'');
+/* Les vols de la semaine viennent de l'agenda « Opérations PAF » (lecture directe ; à défaut, liste des points centraux qui en est tirée).
+   Seuls les vols à 8 avions sont proposés (4N1 4 FUS = 8). Deux vols du même jour, même créneau (T1/T2/T3) et même zone n'en font qu'un.
+   Les fiches déjà remplies restent toujours affichées ; celles reprises du classeur n'y figurent pas. */
+const exZone=t=>{const z=[];String(t||'').toUpperCase().replace(/\bR\s?-?(\d{2,3})[A-Z]?\b|\b(SALON|PDD|ISTRES|ORANGE|LFMY|LFMI)\b/g,(x,a,b)=>{const v=a?'R'+a:b;if(!z.includes(v))z.push(v);return x});return z.sort().join('+')};
+const exDup=f=>f.d+'|'+exTourH(f.time)+'|'+exZone(f.title);
+const exAc=t=>{let n=0;String(t||'').replace(/(\d+)\s*(?:N\s*\d|FUS)/gi,(m,a)=>{n+=+a;return m});return n};
 /* Vols supprimés à la main (lus sur la plaquette mais pas faits) : DB.ex[id].hid ; « Relire la plaquette » les remet */
 const exHidL=w=>Object.entries(DB.ex||{}).filter(([id,e])=>e.hid&&e.w===w).map(([id,e])=>Object.assign({id},e)).sort((a,b)=>a.d-b.d||String(a.time).localeCompare(String(b.time)));
-function exFlights(w){const M=new Map(),K=new Set(),HI=new Set(),HK=new Set();exHidL(w).forEach(h=>{HI.add(h.id);HK.add(exDup(h))});
- const put=f=>{const id=f.ev||('m-'+w+'-'+f.d+'-'+f.time),k=exDup(f);if(M.has(id)||K.has(k)||HI.has(id)||HK.has(k))return;K.add(k);M.set(id,{id,ev:f.ev||'',d:f.d,date:pcAdd(w,f.d),time:f.time,title:f.title||''})};
- ((S.exEv||{})[w]||[]).forEach(put);(pcW0(w).fl||[]).forEach(put);
- if(!M.size&&!isOnline())[0,1,2,3,4].forEach(d=>[['09:30','8 FUS+100'],['12:30','4N1 4 FUS+100'],['16:00','8 FUS+100']].forEach(([t,ti])=>put({d,time:t,title:ti,ev:'demo-'+w+'-'+d+'-'+t})));
- Object.entries(DB.ex||{}).forEach(([id,e])=>{if(e.w===w&&!e.del&&!e.xl&&!e.demo&&!M.has(id)&&exTot(e))put({ev:id,d:e.d,time:e.time,title:e.title||''})});
+function exFlights(w){const M=new Map(),K=new Set(),HI=new Set(),HK=new Set();exHidL(w).forEach(h=>{HI.add(h.id);HI.add(h.ev||'');HK.add(exDup(h))});
+ const put=(f,keep)=>{const id=f.ev||('m-'+w+'-'+f.d+'-'+f.time),k=exDup(f);if(M.has(id)||HI.has(id))return;if(!keep&&(K.has(k)||HK.has(k)||exAc(f.title)!==8))return;K.add(k);M.set(id,{id,ev:f.ev||'',d:f.d,date:pcAdd(w,f.d),time:f.time,title:f.title||''})};
+ Object.entries(DB.ex||{}).forEach(([id,e])=>{if(e.w===w&&!e.del&&!e.hid&&!e.xl&&!e.demo&&exTot(e))put({ev:id,d:e.d,time:e.time,title:e.title||''},1)});
+ const ag=(S.exEv||{})[w];(ag||pcW0(w).fl||[]).forEach(f=>put(f));
+ if(!M.size&&!isOnline())[0,1,2,3,4].forEach(d=>[['09:30','8 FUS+100 R276'],['12:30','4N1 4 FUS+100 R276'],['16:00','8 FUS+100 PDD']].forEach(([t,ti])=>put({d,time:t,title:ti,ev:'demo-'+w+'-'+d+'-'+t})));
  return [...M.values()].sort((a,b)=>a.d-b.d||a.time.localeCompare(b.time))}
 async function exAgenda(w,quiet){if(!isOnline()||S.exBusy)return;S.exBusy=1;if(!quiet)render();let r;try{r=await api('pcAgenda',{w})}catch(e){r={error:'Connexion impossible'}}S.exBusy=0;
  if(r&&r.ev){S.exEv=S.exEv||{};S.exEv[w]=r.ev;S.exAgT=S.exAgT||{};S.exAgT[w]=Date.now()}render();if(!quiet)toast(r&&r.error?r.error:(r.ev||[]).length+' vol'+((r.ev||[]).length>1?'s':'')+' lu'+((r.ev||[]).length>1?'s':'')+' dans l\'agenda')}
